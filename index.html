@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinforge — The Nursery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171820;color:#efebe1;font:14px system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font: bold 26px monospace;letter-spacing:3px;margin:0;color:#efcf91}
+small,.muted{color:#a5a5b6;font-size:12px}
+header{margin-bottom:18px}
+button,select{font:inherit;color:inherit;background:#30313e;border:1px solid #494a59;border-radius:8px;padding:11px 14px;cursor:pointer}
+button:hover{background:#434454;border-color:#d0b486}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:2px solid #efcf91}
+button:disabled{opacity:.45;cursor:default}
+.panel{background:#22232e;border:1px solid #363744;border-radius:12px;padding:16px;margin-top:12px}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#302e3a;border-radius:10px}
+h2{font-size:18px;margin:0 0 8px}
+p{line-height:1.5}
+.choices,.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.choices button{padding:14px 4px}
+.choices canvas{width:80px;max-width:100%;margin:auto;background:transparent}
+.choices strong,.choices small{display:block;margin-top:5px}
+.actions{grid-template-columns:repeat(5,1fr);margin-top:12px}
+.actions button{padding:12px 3px;font-size:13px}
+.actions b{display:block;font-size:20px;margin-bottom:5px}
+.actions small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#c6c4d6;font-variant-numeric:tabular-nums}
+.actions .low{color:#ffad8a}
+#workoutCost{margin-top:7px}
+#workoutProgress{font-size:13px}
+#shopWorkout{margin-top:8px}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:5px}
+.vitals strong{font-size:13px}
+.bond{color:#ffafc5}
+#trustHint{display:block;line-height:1.4;margin-top:6px}
+#message{min-height:44px;display:flex;align-items:center;color:#e8d6b3;line-height:1.4}
+#meters{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:12px 0}
+.meter{height:8px;background:#15161f;border-radius:4px;overflow:hidden;margin-top:6px}
+.meter div{height:100%;transition:width .3s}
+.tag{font-size:12px;padding:5px 9px;background:#383447;border-radius:6px;color:#d9c4ff}
+.companion-header,.companion-age{flex-wrap:wrap}
+.companion-age{display:flex;gap:4px 12px;font-variant-numeric:tabular-nums}
+.companion-age strong{color:#efebe1}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+#stats .row{border-bottom:1px solid #373844;padding:6px 0;font-size:13px}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+footer button,footer select{font-size:12px;padding:8px 10px}
+[hidden]{display:none!important}
+#log{font-size:12px;color:#aaa9bb;line-height:1.8}
+#room{cursor:default}
+.nursery{position:relative}
+.spot,#petTarget{position:absolute;display:flex;align-items:flex-end;justify-content:center;background:transparent;border:1px solid transparent;padding:0;border-radius:6px}
+.spot{width:27%;height:33%;top:30%}
+.spot span{background:#473543;border:1px solid #e3b57a;box-shadow:0 2px #534251;padding:2px 6px;color:#ffe4a4;font:bold clamp(10px,2.3vw,13px) monospace}
+.spot:hover,.spot:focus-visible,#petTarget:focus-visible{border-color:#ffe4a4;background:#ffdf9e18}
+#bagButton{left:38%;top:3%;width:24%;height:33%}
+#bedButton,#helperButton{left:3%}
+#gymButton,#affinityButton{right:3%}
+#helperButton,#affinityButton{top:64%;height:34%}
+#petTarget{width:15%;height:20%;transform:translate(-50%,-90%)}
+#mealLine{margin:8px 0 0;line-height:1.45;font-size:13px}
+#affinityPanel{padding:10px 14px}
+#focusInfo{margin-top:6px}
+#affinityBar{background:#c5a1ee}
+#focusBar{background:#79c7bc}
+.spot span{white-space:nowrap}
+@media(max-width:380px){.spot span{padding:2px 3px}}
+#mealHint,.actions .timer{color:#efcf91}
+.actions button:disabled{opacity:.78}
+.actions .timer:empty{display:none}
+.equipment.garden{grid-column:1/-1}
+.garden button{max-width:220px}
+.station{scroll-margin:15px}
+.station:focus-within{border-color:#efcf91}
+.station select{max-width:100%}
+#gardenInfo,#machineInfo{margin:4px 0 0}
+.wrap{flex-wrap:wrap}
+.gold{color:#efcf91;font-variant-numeric:tabular-nums}
+.coin{display:inline-block;width:11px;height:13px;background:#ffe080;border:2px solid #da913e;box-shadow:inset 2px 0 #fff0ab;vertical-align:-1px;margin-right:5px}
+.compact button,.compact select{font-size:13px;padding:9px 11px}
+.compact p{margin:8px 0 0}
+.compact small{display:block;line-height:1.45}
+.compact summary{cursor:pointer;color:#efcf91;padding:8px 0 2px}
+.practice{margin-top:13px;padding-top:12px;border-top:1px solid #3b3c4c}
+#moves,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.move,.equipment{background:#191b25;border-radius:8px;padding:10px;line-height:1.5;font-size:13px}
+.ready{color:#95dfb4}
+.equipment button{width:100%;margin-top:8px}
+.equipment button:disabled{opacity:1;color:#bbb9cd}
+.equipment .meter{margin:7px 0}
+#earnInfo,#affinityInfo,#objectInfo{line-height:1.5}
+#earnInfo{color:#e3c78f}
+#shopStatus{color:#95dfb4}
+.mana{color:#9dd6ff;font-variant-numeric:tabular-nums}
+.manaBar{background:#76bffa}
+#trainingInfo{margin:7px 0 10px}
+#lowMana{color:#ffc3a5}
+dialog{width:min(460px,94vw);padding:16px;border:1px solid #696075;color:#efebe1;background:#22232e;border-radius:12px;max-height:92dvh}
+dialog::backdrop{background:#0b0d17d9}
+#arena{margin:10px 0}
+#hitResult{font-size:16px;font-weight:700}
+#hitHistory{min-height:1.5em}
+#testMoves button{text-align:left;line-height:1.4;padding:9px}
+#testMoves small{color:#c3c3d2}
+#testMoves button[aria-pressed="true"]{border-color:#efcf91;background:#473d3e}
+@media(max-width:380px){.compact button,.compact select{padding:9px 6px}.equipment,.move{padding:8px}.compact .row{gap:6px}.companion-header>div:first-child{line-height:2}}
+@media(max-width:460px){main{padding:12px}.actions{grid-template-columns:repeat(3,1fr)}h1{font-size:22px}.panel{padding:12px}#stats{grid-template-columns:1fr}.choices button{font-size:13px}}
+body{background:radial-gradient(ellipse at 40% 15%,#392e40,transparent 70%),#171621;color:#fff1d9;min-height:100vh;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1170px;padding:clamp(12px,3vw,44px);display:grid;grid-template-columns:minmax(0,1.54fr) minmax(360px,1fr);gap:20px 24px;align-items:start}
+header{grid-column:1/-1;border-bottom:1px solid #675062;padding-bottom:17px;margin:0}
+.brand{display:flex;align-items:center;gap:13px}
+.brand svg{width:48px;height:48px}
+h1{font:900 30px/1.04 Consolas,monospace;color:#ffd993;letter-spacing:4px;text-shadow:0 3px #803e35}
+.brand small,#badge,.eyebrow{font:700 12px/1.5 Consolas,monospace;color:#e4ad80;letter-spacing:2px}
+#badge{color:#bfaaba;font-size:11px}
+.stage{position:sticky;top:14px;min-width:0}
+.nursery{border:4px solid #5c3640;outline:2px solid #c48a5c;border-radius:9px;box-shadow:0 7px #321c2b,0 15px 28px #0a071933;margin:2px;overflow:hidden}
+canvas{border-radius:4px}
+#choose,.panel,dialog{background:linear-gradient(135deg,#302b3c,#242232);border-color:#514354;box-shadow:0 3px 0 #130f1e}
+#choose{margin:0;padding:22px}
+#choose h2{font-size:clamp(23px,2.15vw,31px);line-height:1.14;letter-spacing:-.6px;margin:6px 0 10px}
+#choose p{margin:0 0 18px;font-size:14px}
+small,.muted,#log{color:#c8becb}
+button,select{border:1px solid #625569;background:#40374c;border-radius:7px;box-shadow:inset 0 1px #ffffff0b,0 2px #191420;transition:background .14s,border-color .14s}
+button:enabled:hover{background:#54455a;border-color:#efbb7a}
+.spot,#petTarget{box-shadow:none}
+.spot:enabled:hover,#petTarget:enabled:hover{background:#ffe7a112;border:1px solid #ffeda65e}
+.spot span{font:bold clamp(10px,1.15vw,13px)/1.25 Consolas,monospace;background:#392438e8;color:#ffedbd;border:1px solid #efb774;padding:2px 7px;border-radius:4px;box-shadow:0 2px #482437}
+#game{min-width:0}
+#game>.panel:first-of-type,#game>.panel:nth-of-type(2){margin-top:0}
+#affinityPanel{margin-top:16px}
+#name{font-size:18px}
+.tag{color:#b3e5cc;background:#264648}
+#message{font-size:15px;color:#ffdead}
+#mealLine{border-top:1px solid #544657;margin-top:10px;padding-top:9px}
+#mealHint{display:block}
+.actions{gap:6px}
+.actions button{padding:10px 1px;font-weight:600;display:flex;flex-direction:column;align-items:center}
+.actions small{font-size:11px;font-weight:400}
+.actions b{font-size:21px;line-height:1}
+#roomClock{margin-top:18px;display:flex;gap:8px;justify-content:flex-end}
+#roomClock>*{padding:8px 14px;font-size:13px}
+#roomClock button,#workoutButton,#restHere{background:#ffc178;color:#392638;font-weight:bold;border-color:#ffcf8d}
+#roomClock button:hover,#workoutButton:hover,#restHere:hover{background:#ffe0a0}
+#choose .choices{display:grid;grid-template-columns:1fr;gap:12px}
+.choices button{display:grid;grid-template-columns:78px 1fr 14px;grid-template-rows:auto auto;align-items:center;text-align:left;gap:0 9px;padding:10px 12px;position:relative;border-color:color-mix(in srgb,var(--accent) 45%,#383141);background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 16%,#2e2634),#302a3a 90%)}
+.choices button:enabled:hover{background:color-mix(in srgb,var(--accent) 19%,#30283b);border-color:var(--accent)}
+.choices canvas{grid-row:1/3;width:78px}
+.choices strong{font-size:18px;align-self:end;margin:0}
+.choices em{font-size:11px;font-weight:600;font-style:normal;border-radius:4px;color:var(--accent);padding:2px 5px;background:#221c2b;margin-left:5px}
+.choices small{align-self:start;font-size:13px;margin:1px 0}
+.choices button:after{content:'›';grid-row:1/3;grid-column:3;color:var(--accent);font-size:24px}
+dialog{width:min(530px,95vw);max-height:94dvh}
+#trainingTitle{font-size:17px}
+#arena{outline:1px solid #955f58}
+#hitResult{margin-top:8px}
+#testMoves button:disabled{opacity:.6}
+#testMoves button[aria-pressed=true]{opacity:1}
+@media(min-width:901px){main:has(#game[hidden]){min-height:86vh;align-content:center}main:has(#game[hidden]) .stage{align-self:center}}
+@media(max-width:900px){main{max-width:700px;display:block}.stage{position:static}header{margin-bottom:18px}#choose,#game{margin-top:18px}#choose .choices{grid-template-columns:repeat(3,1fr);gap:7px}.choices button{display:flex;flex-direction:column;justify-content:flex-start;text-align:center;padding:8px 3px}.choices button:after{display:none}.choices strong,.choices small{align-self:center}.choices strong{margin-top:1px}.choices em{display:block;margin:4px auto;width:fit-content}.choices small{font-size:12px}#choose{padding:14px}#choose p{font-size:13px;margin-bottom:10px}.spot span{padding:2px 4px}}
+@media(max-width:480px){h1{font-size:23px}.brand svg{width:34px}.brand{gap:7px}.brand small{font-size:10px}header{margin-bottom:12px;padding-bottom:7px}#choose h2{font-size:20px}.choices canvas{width:64px}.choices strong{font-size:15px}.choices small{font-size:11px}.actions{grid-template-columns:repeat(3,1fr)}.actions small{font-size:12px}#badge{letter-spacing:1px}.spot span{font-size:10px;padding:1px 3px}#roomClock>*{padding:6px 10px}#roomClock{margin-top:12px}}
+
+.actions canvas{width:30px;height:28px;margin:0 auto 6px;background:none;border-radius:0}
+@media(max-width:480px){.actions canvas{width:27px;height:26px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#bd5945" d="M4 20v-2H2V9h3v4h2V7h3V1h4v4h3v5h2V7h2v6h2v6h-3v3h-5v2H9v-2H5v-2Z"/><path fill="#ffa951" d="M6 19v-6h3V9h3V4h1v5h3v5h3v6h-3v2H9v-3Z"/><path fill="#fff1a7" d="M10 20v-3h-2v-2h3v-4h2v4h3v2h-2v3Z"/></svg><div><h1>KINFORGE</h1><small>THE NURSERY</small></div></div>
+<span class="tag" id="badge">v0.5</span>
+<strong class="gold" id="wallet" hidden><span class="coin"></span><span id="coins">0</span> coins</strong>
+</header>
+<div class="stage"><div class="nursery">
+<canvas id="room" width="240" height="174" aria-label="Your pet's nursery"></canvas>
+<div id="roomControls" hidden>
+<button class="spot" id="bedButton" onclick="care('rest')" aria-label="Rest in bed"><span>Rest</span></button>
+<button class="spot" id="bagButton" onclick="openTraining()" aria-label="Train at the punching bag"><span>Train</span></button>
+<button class="spot" id="gymButton" onclick="useGym()"><span id="gymLabel">Equipment</span></button>
+<button class="spot" id="helperButton" onclick="visitSlot('helper')" aria-label="Manage helpful items"><span>Garden</span></button>
+<button class="spot" id="affinityButton" onclick="toggleAffinity()"><span id="affinityAction">Affinity</span></button>
+<button id="petTarget" aria-label="Pet your companion" onclick="care('pet')"></button>
+</div>
+</div>
+<div id="roomClock" hidden>
+<select id="speed" aria-label="Simulation speed" autocomplete="off" onchange="showTiming()">
+<option value="1" selected>1× speed</option>
+<option value="2">2× speed</option>
+<option value="5">5× speed</option>
+<option value="10">10× speed</option>
+</select>
+<button id="pause" onclick="pauseGame()">Pause</button>
+</div><section id="affinityPanel" class="panel compact" hidden>
+<div class="row wrap"><strong id="affinityLabel"></strong><button id="restHere" onclick="toggleAffinity()">Rest here</button></div>
+<div class="meter"><div id="affinityBar"></div></div>
+<small id="focusInfo"></small><div class="meter"><div id="focusBar"></div></div>
+</section></div>
+<section id="choose" class="panel">
+<div class="eyebrow">✦ FIRST MEETING</div><h2>Choose your companion</h2>
+<p class="muted">Each has unique traits. How you raise them shapes who they become.</p>
+<div class="choices" id="choices"></div>
+</section>
+<div id="game" hidden>
+
+<section class="panel">
+<div class="row companion-header">
+<div><strong id="name"></strong> <span id="mood" class="tag"></span></div>
+<div class="companion-age muted">
+<span id="age"></span>
+<strong>Days alive <span id="daysAlive"></span></strong>
+</div>
+</div>
+<div id="message" aria-live="polite"></div>
+<div class="vitals">
+<div><strong class="mana" id="mana"></strong><div class="meter"><div class="manaBar" id="manaBar"></div></div></div>
+<div><strong class="bond" id="bond"></strong><div class="meter"><div id="bondBar" style="background:#ec91b0"></div></div></div>
+</div>
+<small id="trustHint"></small>
+<small id="recharge"></small>
+<div class="row wrap" id="mealLine"><strong id="meals" class="gold"></strong><small id="refill"></small></div>
+<small id="mealHint"></small>
+<div class="actions">
+<button id="feedButton" onclick="care('feed')"><canvas aria-hidden="true" width="18" height="17"></canvas>Feed<small id="fullness"></small><small id="feedWait" class="timer"></small></button>
+<button onclick="care('play')"><canvas aria-hidden="true" width="18" height="17"></canvas>Play<small id="happiness"></small></button>
+<button onclick="care('clean')"><canvas aria-hidden="true" width="18" height="17"></canvas>Clean<small id="cleanliness"></small></button>
+<button id="petButton" onclick="care('pet')"><canvas aria-hidden="true" width="18" height="17"></canvas>Pet<small id="affection"></small><small id="petWait" class="timer"></small></button>
+<button onclick="care('rest')"><canvas aria-hidden="true" width="18" height="17"></canvas>Rest<small id="restInfo"></small></button>
+</div>
+<div id="workout" class="compact practice" hidden>
+<div class="row wrap"><strong id="workoutState" class="gold"></strong><button id="workoutButton" onclick="toggleWorkout()"></button></div>
+<small id="workoutCost"></small>
+<p id="workoutProgress"></p>
+<div class="meter"><div id="workoutBar" style="background:#83d2a3"></div></div>
+</div>
+<div class="compact practice">
+<div class="row wrap">
+<label>Play focus <select id="focus" onchange="setFocus()">
+<option value="strike">Strike</option><option value="guard">Guard</option>
+</select></label>
+<small>Use the bag in the room to train</small>
+</div>
+<p id="practiceHint" class="muted"></p>
+<details id="moveBook" open>
+<summary><strong id="affinities"></strong></summary>
+<div id="moves"></div>
+<p id="affinityInfo" class="muted"></p>
+</details>
+</div>
+</section>
+<section class="panel">
+<div class="row">
+<strong>Companion journal</strong>
+<button id="journalButton" onclick="toggleJournal()">Show stats</button>
+</div>
+<div id="journal" hidden>
+<div id="meters"></div>
+<h3>Genetics & development</h3>
+<div id="stats"></div>
+<p id="trait"></p>
+<div id="log"></div>
+</div>
+</section>
+<section class="panel compact">
+<div class="row wrap station">
+<label for="object"><strong>Affinity object</strong></label>
+<select id="object" onchange="changeObject()">
+<option value="none">Empty space</option>
+<option value="pond">Pond</option>
+<option value="rocks">Mineral pile</option>
+<option value="heat">Heat lamp</option>
+<option value="mat">Training mat</option>
+</select>
+</div>
+<p class="muted" id="objectInfo"></p>
+<small>Choose Rest here in the room. Each game second there adds 1 affinity and uses 1 focus. Play to refresh focus. Only time spent there boosts annual growth.</small>
+<div class="row wrap practice station">
+<label for="machine"><strong>Workout equipment</strong></label>
+<select id="machine" onchange="changeMachine()">
+<option value="none">Empty space</option>
+<option id="treadmillOption" value="treadmill" hidden disabled>Treadmill</option>
+<option id="benchOption" value="bench" hidden disabled>Bench press</option>
+</select>
+</div>
+<p class="muted" id="machineInfo"></p>
+<button id="shopWorkout" onclick="toggleWorkout()" hidden></button>
+<div class="row wrap practice station">
+<label for="helper"><strong>Helpful item</strong></label>
+<select id="helper" onchange="changeHelper()">
+<option value="none">Empty space</option>
+<option id="gardenOption" value="garden" hidden disabled>Rain garden</option>
+</select>
+</div>
+<p class="muted" id="gardenInfo"></p>
+<div class="row practice wrap">
+<strong>Room shop</strong>
+<strong class="gold"><span class="coin"></span><span id="balance"></span> coins</strong>
+</div>
+<p class="muted" id="earnInfo"></p>
+<div class="meter"><div id="coinProgress" style="background:#efcf91"></div></div>
+<div class="pair" id="shop"></div>
+<div class="equipment garden" style="margin-top:8px">
+<strong>Rain garden</strong><small>Grow 1 bonus meal per full year equipped. Growth pauses in storage. Bonus meals carry over.</small>
+<div class="meter"><div id="gardenBar" style="background:#83d2a3"></div></div>
+<small id="gardenProgress"></small><button id="gardenBuy" onclick="buyGarden()"></button>
+</div>
+<p class="muted" id="shopStatus" role="status"></p>
+<details>
+<summary>How to earn coins</summary>
+<p class="muted">Each game second earns 1 point with fullness and cleanliness at 30% or higher and happiness and health at 60% or higher. Reach 60% and 80% respectively for 2 points instead.</p>
+<p class="muted">Every 10 points pays 2 coins plus 1 per completed year, up to 5 coins per payout. Leftover points carry over. Only time in the nursery counts.</p>
+<p class="muted">Buying equips a machine. Start a workout to train. Every 12 active game seconds on either machine adds 1 Stamina (one minute at 1×). Each machine also adds 1 to its own stat per 15 active game seconds. More Stamina reduces the extra food needed.</p>
+<p class="muted">Workouts stop when care drops below the earning thresholds, when you rest, switch machines or reload. Your progress carries over. Coins and equipment belong to this companion.</p>
+</details>
+</section>
+<footer>
+
+<button onclick="newPet()">New companion</button>
+</footer>
+<p class="muted"><span id="timing"></span> The clock stops while paused, in bag training or when the tab is hidden.</p>
+<p class="muted" id="saveStatus"></p>
+</div>
+</main>
+<dialog id="training" class="compact" aria-labelledby="trainingTitle">
+<div class="row wrap"><strong id="trainingTitle">Punching bag</strong><button onclick="$('training').close()">Back to room</button></div>
+<canvas id="arena" width="192" height="80" aria-label="Your companion on the left and a punching bag on the right"></canvas>
+<div class="row wrap"><strong class="mana" id="trainingMana"></strong><strong id="stamina"></strong></div>
+<div class="meter"><div class="manaBar" id="trainingManaBar"></div></div>
+<small id="trainingInfo"></small>
+<small id="bagTrust" class="bond"></small>
+<small id="bagFood" class="gold"></small>
+<div role="status"><div id="hitResult" class="gold"></div><small id="hitHistory"></small></div>
+<div class="pair" id="testMoves"></div>
+<p id="bagPractice" class="ready" role="status"></p>
+<p id="lowMana" role="status"></p>
+<p class="muted">Tap a move to hit the bag. Damage stays fixed. Nursery time stops here. Go back to recover mana, or use Rest there to recover faster.</p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('room'),ctx=canvas.getContext('2d');
+const species=[
+{name:'Ember',type:'Fire',color:'#ef794b',light:'#ffd28b',dark:'#a43c37',description:'Fast & energetic',base:[50,60,35,85,75,50,55,80,50,45,55,45]},
+{name:'Ripple',type:'Water',color:'#65afdc',light:'#b5eaff',dark:'#376caa',description:'Adaptable & resilient',base:[65,50,55,60,65,75,70,65,65,80,75,60]},
+{name:'Pebble',type:'Rock',color:'#a99c8b',light:'#e0ceaa',dark:'#6c625e',description:'Strong & sturdy',base:[80,75,85,30,30,70,45,50,75,50,40,85]}
+];
+const statNames=['Max health','Strength','Defense','Speed','Agility','Stamina','Intelligence','Elemental power','Resistance','Recovery','Adaptability','Balance'];
+const objects={
+none:['Empty space','Place an object to influence your companion’s development.'],
+pond:['Water','Encourages water affinity and agility.'],
+rocks:['Rock','Encourages mineral affinity and defense.'],
+heat:['Fire','Encourages heat affinity and elemental power.'],
+mat:['Athletic','Encourages strength and stamina.']
+};
+const gear={
+ treadmill:{name:'Treadmill',stat:3,price:12},
+ bench:{name:'Bench press',stat:1,price:12}
+};
+const elementMoves={
+ Fire:['Flame Kick','Cinder Guard'],
+ Water:['Wave Crash','Bubble Guard'],
+ Rock:['Stone Slam','Granite Guard']
+};
+// Rows are keyed by birth element, columns by the permanent room affinity.
+const combinedMoves={
+ Fire:{Fire:['Solar Flare','Inferno Guard'],Water:['Steam Burst','Mist Shield'],Rock:['Lava Strike','Obsidian Wall'],Athletic:['Blaze Sprint','Flame Parry']},
+ Water:{Fire:['Geyser Blast','Steam Veil'],Water:['Tidal Rush','Whirlpool Guard'],Rock:['Reef Breaker','Shell Shield'],Athletic:['Surf Dash','Flow Parry']},
+ Rock:{Fire:['Magma Fist','Basalt Armor'],Water:['Reef Slam','Coral Guard'],Rock:['Quake Crush','Crystal Wall'],Athletic:['Boulder Rush','Iron Stance']}
+};
+function preparePet(p){
+ // Old saves tracked only total plays. Split those evenly, favoring Strike.
+ p.practice??={strike:Math.ceil(p.plays/2),guard:Math.floor(p.plays/2)};
+ // Only infer the old two-play unlocks once. Newly saved practice can be unfinished.
+ if(p.firstFocus===undefined){
+  p.firstFocus=p.practice.strike>=2?'strike':p.practice.guard>=2?'guard':'';
+  p.bothStarters=p.practice.strike>=2&&p.practice.guard>=2;
+  p.triedFirst=false;
+ }
+ p.exercise??=0;
+ p.bond??=Math.min(100,75+p.affection*5);
+ p.unattended??=0;
+ p.focus??='strike';
+ p.coins??=0;p.points??=0;p.equipment??={};
+ // The old single slot only records the last equipped item.
+ if(gear[p.object]){
+  p.machine??=p.object;
+  p.equipment[p.object]??=0;
+  p.object='none';
+ }
+ p.machine??='none';p.helper??='none';
+ p.meals??=3;p.bonusMeals??=0;
+ p.feedMs??=0;p.petMs??=0;
+ p.gardenMs??=0;
+ p.focusLeft??=12;
+ p.study??={pond:0,rocks:0,heat:0,mat:0};
+ p.hits??=0;p.mana??=maxMana(p);p.restSeconds??=0;
+}
+function maxMana(p){return 30+2*Math.floor(p.hits/6)}
+function firstMoveName(p){return elementMoves[species[p.id].type][p.firstFocus==='strike'?0:1]}
+function checkStarters(p){
+ if(!p.firstFocus&&p.practice[p.focus]>=2)p.firstFocus=p.focus;
+ const other=p.firstFocus==='strike'?'guard':'strike';
+ if(p.firstFocus&&p.triedFirst&&p.practice[other]>=4)p.bothStarters=true;
+}
+function moveList(p,trait=p.trait){
+ const type=species[p.id].type,[attack,guard]=elementMoves[type];
+ function starter(name,kind,damage,cost){
+  const goalCount=p.firstFocus?4:2;
+  const goal=(kind==='strike'?'Strike':'Guard')+' '+Math.min(goalCount,p.practice[kind])+'/'+goalCount+
+    (p.firstFocus&&!p.triedFirst?' · Try '+firstMoveName(p)+' on the bag':'');
+  return {name,kind,damage,cost,ready:p.bothStarters||p.firstFocus===kind,goal};
+ }
+ const moves=[
+  {name:'Jab',kind:'strike',damage:5,cost:3,ready:true},
+  starter(attack,'strike',12,5),starter(guard,'guard',8,4)
+ ];
+ if(trait){
+  const [hit,shield]=combinedMoves[type][trait];
+  moves.push({name:shield,kind:'guard',damage:11,cost:5,ready:true},
+   {name:hit,kind:'strike',damage:19,cost:8,ready:p.bothStarters,goal:'Learn both starter moves'});
+ }
+ return moves;
+}
+function setFocus(){
+ pet.focus=$('focus').value;update();save();
+}
+function playPractice(p){
+ const before=moveList(p);
+ p.practice[p.focus]++;
+ checkStarters(p);
+ const learned=moveList(p).filter((m,i)=>m.ready&&!before[i].ready);
+ if(learned.length)return 'Learned '+learned.map(m=>m.name).join(' and ')+'!';
+ return species[p.id].name+' loves playing with you!';
+}
+function showPractice(p){
+ const a=p.practice.strike,b=p.practice.guard;
+ $('practiceHint').textContent='Press Play to practice '+(p.focus==='strike'?'Strike':'Guard')+'. Plays so far · Strike '+a+' · Guard '+b;
+ $('affinities').textContent=species[p.id].type+(p.trait?' + '+p.trait:'')+' moves';
+ const key=[p.id,p.trait,a,b,p.firstFocus,p.triedFirst,p.bothStarters].join('/');
+ if($('moves').dataset.key!==key){
+  $('moves').dataset.key=key;
+  $('moves').innerHTML=moveList(p).slice(1).map(m=>`<div class="move"><strong>${m.name}</strong><small class="${m.ready?'ready':''}">${m.ready?(m.kind==='guard'?'Guard learned':'Strike learned'):m.goal}</small><small>${m.damage} damage · ${m.cost} mana</small></div>`).join('');
+ }
+ let hint='Choose a pond, mineral pile, lamp or mat to develop a second affinity. Jab is always available.';
+ if(p.trait)hint=p.bothStarters?'Both combined moves are ready at the punching bag.':'Your second affinity unlocks a guard. Learn both starter moves for the combined strike.';
+ else if(p.object!=='none'){
+  const t=objects[p.object][0],[hit,guard]=combinedMoves[species[p.id].type][t];
+  hint='Rest by this object to develop '+t+'. Unlocks '+guard+' and, with both starter moves, '+hit+'.';
+ }
+ if(!p.firstFocus)hint='Two plays in one focus teach the first move. Try it on the bag and play four times in the other focus for the second. '+hint;
+ $('affinityInfo').textContent=hint;
+}
+function carePoints(p){
+ if(p.food<30||p.clean<30||p.happy<60||p.health<60)return 0;
+ return p.food>=60&&p.clean>=60&&p.happy>=80&&p.health>=80?2:1;
+}
+function payout(p){return 2+Math.min(3,Math.floor(p.seconds/60))}
+function rewardCare(p){
+ const rate=carePoints(p);
+ if(!rate)return;
+ p.points+=rate;
+ if(p.points>=10){p.points-=10;p.coins+=payout(p)}
+}
+// Sessions start deliberately. Only earned workout progress survives a reload.
+let exercising=false,journey=null;
+function approach(x,y){
+ journey={x:pet.x,y:pet.y,time:now,duration:Math.max(.2,Math.hypot(x-pet.x,y-pet.y)/210)};
+}
+let angryUntil=0;
+function bondTick(p){
+ if(!p.restSeconds)p.unattended++;
+ const neglected=p.food<30||p.happy<30||p.clean<30||p.health<35;
+ const lonely=!p.restSeconds&&p.unattended>60&&p.unattended%3===0;
+ p.bond=clamp(p.bond-(neglected?1:0)-(lonely?1:0));
+}
+function refuses(p){
+ if(p.bond>=40||Math.random()>=1-p.bond/40)return false;
+ angryUntil=now+1.8;
+ return true;
+}
+function showCare(p){
+ for(const [id,label,value,limit] of [['fullness','Full',p.food,30],['happiness','Happy',p.happy,60],['cleanliness','Clean',p.clean,30]]){
+  $(id).textContent=label+' '+Math.floor(value)+'%';
+  $(id).className=value<limit?'low':'';
+ }
+ $('affection').textContent='Bond '+p.bond+'%';
+ $('restInfo').textContent=p.restSeconds?'Sleeping':'Health '+Math.round(p.health)+'%';
+ $('bond').textContent='Affection '+p.bond+'%';
+ $('bondBar').style.width=p.bond+'%';
+ $('trustHint').textContent=p.bond<40?'I may refuse training. Pet me and meet my needs to rebuild trust.':p.unattended>=60?'I miss you! Play with me or pet me.':p.food<30||p.clean<30||p.health<35||p.happy<30?'Unmet needs lower affection.':'';
+}
+const yearMs=300000,gardenPrice=18;
+function clockText(ms){
+ const s=Math.ceil(Math.max(0,ms)/1000/Number($('speed').value));
+ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function feedBlock(p){
+ if(p.feedMs>0)return 'Feed ready in '+clockText(p.feedMs);
+ if(!p.meals&&!p.bonusMeals)return 'Out of meals. You can still clean, pet or rest.';
+ if(p.food>75)return 'Feed at 75% fullness or below for the full +25.';
+ return '';
+}
+function showMeals(p){
+ const remaining=yearMs-p.seconds%60*msPerGameSecond-elapsedMs;
+ $('meals').textContent='Meals '+p.meals+'/3'+(p.bonusMeals?' + '+p.bonusMeals+' bonus':'');
+ $('refill').textContent='Refill in '+clockText(remaining)+(paused?' · Paused':'');
+ $('feedWait').textContent=p.feedMs?clockText(p.feedMs):'';
+ $('petWait').textContent=p.petMs?clockText(p.petMs):'';
+ $('feedButton').disabled=!!feedBlock(p);
+ $('petButton').disabled=p.petMs>0;
+ $('mealHint').textContent=feedBlock(p)||'Feed +25 · Feed and Pet each recharge in '+clockText(30000);
+}
+function advanceSupplies(p,ms){
+ p.feedMs=Math.max(0,p.feedMs-ms);
+ p.petMs=Math.max(0,p.petMs-ms);
+ if(p.helper==='garden'){
+  p.gardenMs+=ms;
+  if(p.gardenMs>=yearMs){
+   harvestAt=now;p.bonusMeals+=Math.floor(p.gardenMs/yearMs);
+   p.gardenMs%=yearMs;
+   say('The rain garden grew an extra meal!');
+  }
+ }
+}
+function visitSlot(id){
+ const select=$(id);
+ select.scrollIntoView({block:'center'});
+ select.focus({preventScroll:true});
+}
+function changeMachine(){
+ const id=$('machine').value;
+ if(id!=='none'&&!(gear[id]&&owns(pet,id))){$('machine').value=pet.machine;return}
+ if(id!==pet.machine)exercising=false;
+ pet.machine=id;
+ $('shopStatus').textContent=gear[id]?gear[id].name+' equipped.':'';
+ say('Workout equipment changed.');save();
+}
+function changeHelper(){
+ const id=$('helper').value;
+ if(id!=='none'&&!(id==='garden'&&owns(pet,id))){$('helper').value=pet.helper;return}
+ pet.helper=id;
+ $('shopStatus').textContent=id==='garden'?'Rain garden planted.':'Garden progress saved.';
+ update();save();
+}
+function buyGarden(){
+ if(!pet||pet.helper==='garden')return;
+ if(!owns(pet,'garden')){
+  if(pet.coins<gardenPrice)return;
+  pet.coins-=gardenPrice;pet.equipment.garden=0;
+ }
+ $('gardenOption').disabled=$('gardenOption').hidden=false;
+ $('helper').value='garden';changeHelper();
+}
+function showGarden(p){
+ const owned=owns(p,'garden'),equipped=p.helper==='garden';
+ $('gardenOption').hidden=$('gardenOption').disabled=!owned;
+ $('gardenBuy').disabled=equipped||(!owned&&p.coins<gardenPrice);
+ $('gardenBuy').textContent=equipped?'Equipped':owned?'Equip':'Buy · '+gardenPrice+' coins';
+ const growth=Math.floor(p.gardenMs/yearMs*100)+'% grown · '+clockText(yearMs-p.gardenMs)+' to next meal';
+ $('gardenBar').style.width=p.gardenMs/yearMs*100+'%';
+ $('gardenProgress').textContent=owned?growth+(equipped&&!paused?'':' · Paused'):'';
+ $('gardenInfo').textContent=equipped?growth+(paused?' · Paused':''):owned?'Re-equip the garden to continue growing.':'Get a rain garden in the shop for '+gardenPrice+' coins.';
+ $('helperButton').title=$('gardenInfo').textContent;
+}
+let affinityRest=false;
+const affinitySpot={x:177,y:147};
+function settled(p){return affinityRest&&p.x===affinitySpot.x&&p.y===affinitySpot.y}
+function toggleAffinity(){
+ if(!pet||$('training').open)return;
+ if(pet.object==='none'){visitSlot('object');return}
+ if(affinityRest){
+  affinityRest=false;pet.next=0;say('Leaving the affinity area.');save();return;
+ }
+ if(!pet.focusLeft){say('I’m bored. Play with me first!');return}
+ if(paused){say('Resume the nursery clock first.');return}
+ exercising=false;pet.restSeconds=0;action='';angryUntil=0;
+ journey=null;affinityRest=true;
+ pet.tx=affinitySpot.x;pet.ty=affinitySpot.y;
+ say('Time for '+objects[pet.object][0]+' practice.');
+ save();
+}
+function showAffinity(p){
+ const active=p.object!=='none';
+ $('affinityPanel').hidden=!active;
+ $('affinityAction').textContent=!active?'Affinity':affinityRest?'Leave':'Rest here';
+ if(!active)return;
+ const type=objects[p.object][0],level=Math.min(60,p.exposure[p.object]);
+ $('restHere').textContent=affinityRest?'Leave':'Rest here';
+ $('restHere').disabled=!affinityRest&&(paused||!p.focusLeft);
+ $('affinityLabel').textContent=type+' affinity · '+(p.trait===type?'Learned':p.trait?'Practice only':level+'/60');
+ $('affinityBar').style.width=(p.trait===type?100:p.trait?p.study[p.object]/60*100:level/60*100)+'%';
+ const status=!p.focusLeft?'Bored! Play to refresh focus, then choose Rest here.':affinityRest?(paused?'Paused':settled(p)?'Resting here':'Walking over'):'Rest here to practice.';
+ $('focusInfo').textContent='Focus '+p.focusLeft+'/12 · '+status+(p.trait?' This year · '+p.study[p.object]+' game seconds of stat practice.':'');
+ $('focusBar').style.width=p.focusLeft/12*100+'%';
+}
+function affinityTick(p){
+ if(!settled(p)||!p.focusLeft||p.restSeconds||exercising||p.object==='none')return;
+ const id=p.object;
+ p.study[id]++;p.focusLeft--;
+ let message='';
+ if(!p.trait&&++p.exposure[id]>=60){
+  p.trait=objects[id][0];
+  p.events.unshift('Year '+Math.floor(p.seconds/60)+' · Developed '+p.trait+' affinity.');
+  message=p.trait+' affinity! Learned '+moveList(p).slice(3).filter(m=>m.ready).map(m=>m.name).join(' and ')+'.';
+ }
+ if(!p.focusLeft){
+  affinityRest=false;p.next=0;
+  message+=' I’m bored. Let’s play!';
+ }
+ if(message)say(message.trim());
+}
+function exertion(p){return 120/(10+p.stats[5])}
+function workoutBlock(p){
+ if(!gear[p.machine]||!owns(p,p.machine))return 'Equip a machine first.';
+ if(p.restSeconds)return 'Wait until your companion wakes up.';
+ if(p.food<30)return 'Feed to reach 30% fullness.';
+ if(p.clean<30)return 'Clean to reach 30% cleanliness.';
+ if(p.happy<60)return 'Play or pet to reach 60% happiness.';
+ if(p.health<60)return 'Rest to reach 60% health.';
+ return '';
+}
+function useGym(){
+ if(!gear[pet.machine])return visitSlot('machine');
+ if(!exercising&&(paused||workoutBlock(pet))){say(paused?'Resume the nursery clock first.':workoutBlock(pet));return}
+ toggleWorkout();
+}
+function toggleWorkout(){
+ if(!pet||$('training').open)return;
+ if(!exercising&&(paused||workoutBlock(pet)))return;
+ if(!exercising&&refuses(pet)){
+  say('No workout! Pet me and check my needs first.');
+  canvas.scrollIntoView?.({block:'start'});
+  return;
+ }
+ if(!exercising){
+  affinityRest=false;angryUntil=0;action='';
+  approach(200,80);pet.x=pet.tx=200;pet.y=pet.ty=pet.machine==='bench'?78:81;
+ }
+ exercising=!exercising;
+ pet.next=0;
+ say(exercising?'Workout started. Rest or stop any time.':'Workout stopped. Progress saved.');
+ save();
+}
+function exerciseTick(p){
+ if(!exercising||paused||document.hidden||$('training').open)return;
+ let reason=workoutBlock(p);
+ if(!reason){
+  const g=gear[p.machine],gains=[];
+  p.food=clamp(p.food-exertion(p));
+  if(++p.exercise%12===0){p.stats[5]++;gains.push('+1 Stamina')}
+  if(++p.equipment[p.machine]%15===0){p.stats[g.stat]++;gains.push('+1 '+statNames[g.stat])}
+  if(gains.length)say('Workout · '+gains.join(' and ')+'!');
+  reason=workoutBlock(p);
+ }
+ if(reason){exercising=false;p.next=0;say('Workout stopped. '+reason)}
+}
+function showWorkout(p){
+ const g=gear[p.machine];
+ $('gymLabel').textContent=!g?'Equipment':exercising?'Stop':'Workout';
+ $('workout').hidden=$('shopWorkout').hidden=!g;
+ if(!g)return;
+ const reason=workoutBlock(p);
+ const state=exercising?(paused?'Workout paused':'Working out'):'Idle';
+ $('workoutState').textContent=g.name+' · '+state;
+ for(const id of ['workoutButton','shopWorkout']){
+  $(id).disabled=!exercising&&(paused||!!reason);
+  $(id).textContent=exercising?'Stop workout':'Start workout';
+ }
+ const cost='Uses '+exertion(p).toFixed(2)+' extra fullness points per game second. Higher Stamina lowers the cost.';
+ const hint=reason||(paused?'Resume the clock to exercise.':'');
+ $('workoutCost').textContent=(hint?hint+' ':'')+cost;
+ $('workoutProgress').textContent='Stamina '+Math.round(p.stats[5])+' · '+p.exercise%12+'/12 toward +1 (1 min at 1×) · '+statNames[g.stat]+' '+Math.round(p.stats[g.stat])+' · '+p.equipment[p.machine]%15+'/15 toward +1';
+ $('workoutBar').style.width=p.exercise%12/12*100+'%';
+ $('machineInfo').textContent=state+' · '+statNames[g.stat]+' '+Math.round(p.stats[g.stat])+' · '+(hint||cost);
+}
+function owns(p,id){return Object.hasOwn(p.equipment,id)}
+function buildShop(){
+ $('shop').innerHTML=Object.entries(gear).map(([id,g])=>`<div class="equipment">
+ <strong>${g.name}</strong><small>+1 ${statNames[g.stat]} per 15 game seconds of exercise</small>
+ <div class="meter"><div id="${id}Bar" style="background:#83d2a3"></div></div>
+ <small id="${id}Progress"></small><button id="${id}Buy" onclick="buyOrEquip('${id}')"></button></div>`).join('');
+}
+function showShop(p){
+ $('balance').textContent=$('coins').textContent=p.coins;
+ const rate=carePoints(p);
+ const low=['food','clean','happy','health'].filter(k=>p[k]<(k==='food'||k==='clean'?30:60));
+ const needs=low.map(k=>({food:'fullness',clean:'cleanliness',happy:'happiness',health:'health'})[k]).join(', ');
+ $('earnInfo').textContent=(paused?'Paused':rate?'+'+rate+' per game second':'Raise '+needs+' to earn')+' · '+p.points+'/10 points toward '+payout(p)+' coins';
+ $('coinProgress').style.width=p.points*10+'%';
+ for(const [id,g] of Object.entries(gear)){
+  const owned=owns(p,id),equipped=p.machine===id,t=p.equipment[id]||0;
+  const button=$(id+'Buy'),option=$(id+'Option');
+  option.hidden=option.disabled=!owned;
+  button.disabled=equipped||(!owned&&p.coins<g.price);
+  button.textContent=equipped?'Equipped':owned?'Equip':'Buy · '+g.price+' coins';
+  $(id+'Progress').textContent=owned?t%15+'/15 game seconds · +'+Math.floor(t/15)+' earned':statNames[g.stat]+' '+Math.round(p.stats[g.stat]);
+  $(id+'Bar').style.width=t%15/15*100+'%';
+ }
+ showWorkout(p);
+ if(!gear[p.machine])$('machineInfo').textContent='Buy a machine below or equip one you own.';
+ $('objectInfo').textContent=objects[p.object][1];
+ showGarden(p);
+}
+function buyOrEquip(id){
+ const g=gear[id];
+ if(!g||!pet||pet.machine===id)return;
+ if(!owns(pet,id)){
+  if(pet.coins<g.price)return;
+  pet.coins-=g.price;pet.equipment[id]=0;
+ }
+ $(id+'Option').disabled=$(id+'Option').hidden=false;
+ $('machine').value=id;changeMachine();
+}
+// Keep saved ages and all nursery rules in their original 60 game seconds per year.
+const msPerGameSecond=5000;
+function showTiming(){
+ const speed=Number($('speed').value),interval=msPerGameSecond/1000/speed;
+ const duration={1:'5 minutes',2:'2 minutes 30 seconds',5:'1 minute',10:'30 seconds'}[speed];
+ if(pet){showMeals(pet);showGarden(pet)}
+ $('timing').textContent='At '+speed+'×, one year takes '+duration+' of active play. Each game second lasts '+interval+' real '+(interval===1?'second':'seconds')+'.';
+}
+let pet=null,paused=false,now=0,action='',actionEnd=0,notice='',noticeEnd=0,elapsedMs=0,last=performance.now(),saveTimer=0;
+const clamp=n=>Math.max(0,Math.min(100,n));
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function box(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+// Integer pixel primitives. The same articulated sprites are used in both scenes.
+const S=Math.sin,C=Math.cos,PI=Math.PI,round=Math.round;
+const unit=n=>Math.max(0,Math.min(1,n)),ease=n=>unit(n)**2*(3-2*unit(n));
+function painter(g){
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))};
+ r.tile=(x,y,w,h,c,b=2)=>{
+  b=Math.min(b,Math.floor(Math.min(w,h)/2));
+  r(x+b,y,w-b*2,h,c);r(x,y+b,w,h-b*2,c);
+  if(b>1)r(x+1,y+1,w-2,h-2,c);
+ };
+ r.line=(x,y,X,Y,c,n=1)=>{
+  const k=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y)))||1;
+  for(let i=0;i<=k;i++)r(x+(X-x)*i/k,y+(Y-y)*i/k,n,n,c);
+ };
+ r.star=(x,y,c,n=2)=>{r(x-n,y,2*n+1,1,c);r(x,y-n,1,2*n+1,c)};
+ r.diamond=(x,y,n,c)=>{for(let i=-n;i<=n;i++)r(x-n+Math.abs(i),y+i,1+2*(n-Math.abs(i)),1,c)};
+ return r;
+}
+const ink='#362238',cream='#fff0bd',amber='#ffbf5f';
+const palettes=[
+ ['#542736','#ac3942','#ef5836','#ff8c42','#ffdd83'],
+ ['#223555','#2864a3','#449edf','#65d5f1','#c2faff'],
+ ['#392939','#725051','#a77860','#d6a677','#ffe0a5']
+];
+function shadow(g,x,y,w){
+ const r=painter(g);r.tile(x-w,y-2,w*2,6,'#37192c40',3);r.tile(x-w+4,y-1,w*2-8,4,'#30173749');
+}
+let sprite;
+function creature(g,id,x,y,t,mood='Happy',scale=1,trait='',pose={}){
+ // Keep outlines sharp when scaling up a single sprite.
+ if(scale!==1){
+  if(!sprite){sprite=document.createElement('canvas');sprite.width=64;sprite.height=56}
+  const p=sprite.getContext('2d');p.clearRect(0,0,64,56);
+  creature(p,id,32,48,t,mood,1,trait,pose);
+  g.imageSmoothingEnabled=false;
+  g.drawImage(sprite,round(x-32*scale),round(y-48*scale),round(64*scale),round(56*scale));
+  return;
+ }
+ const [edge,d,c,h,l]=palettes[id],r=painter(g),b=r.tile;
+ const {face=1,phase=0,stride=0,lift=0,squash=0,lean=0,reach=0,paws=0,eyes='',chew=0,feet=0}=pose;
+ const sleep=mood==='Sleeping'||mood==='Resting',angry=mood==='Angry',blink=S(t*2.24+id*2)>.994;
+ const idle=S(t*[3.8,2.9,2.2][id]),step=S(phase),bounce=round(stride*2*Math.abs(step));
+ g.save();g.translate(round(x),round(y-lift));g.scale(face*scale,scale);
+ for(const k of [-1,1]){
+  const fx=k*5-stride*k*C(phase)*5+feet*(k===1?10:0);
+  const fy=-4-Math.max(0,k*step)*stride*5-(k===1?feet*7:0);
+  b(fx-3,fy,7,5,edge,1);r(fx-2,fy+1,5,3,d);r(fx+1,fy+1,2,2,h);
+ }
+ const down=round(squash+(sleep?3:0)),dy=round((idle+1)*.65)-bounce;
+ g.translate(0,dy);
+ const tail=round(S(t*5+id)*2);
+ if(id===0){
+  r.line(-8,-7,-14,-10+tail,d,3);b(-16,-15+tail,6,8,c);r(-14,-17+tail,2,7,h);r(-15,-12+tail,3,3,l);
+ }else if(id===1){
+  b(-17,-12+tail,8,8,edge);b(-16,-11+tail,7,6,h);r(-14,-10+tail,2,2,l);
+  r(-13,-8,5,3,c);
+ }else{b(-14,-10,7,7,edge);r(-13,-9,5,4,d);r(-12,-9,3,1,l)}
+ const w=id===2?12:11;
+ b(-w+1,-14+down,2*w-2,13-down+bounce,edge,3);
+ b(-w+2,-13+down,2*w-4,11-down+bounce,d);
+ b(-6,-10+down,14,7-down*.5+bounce,h);
+ b(-4,-9+down,9,6-down*.5,l);
+ g.save();g.translate(round(lean),down);
+ if(!id){
+  // Two banks of fur around a flickering flame.
+  for(const k of [-1,1]){
+   b(k*8-3,-22,6,10,edge,1);r(k*8-2,-21,4,7,c);r(k*8-1,-19,2,4,h);
+  }
+  const v=round(S(t*8)*2);
+  b(-6,-24,12,10,d);b(-4,-27,9,9,c);
+  r(-3+v,-30,3,5,c);r(-2+v,-31,2,3,h);r(-1,-26,4,7,h);r(0,-23,3,4,l);
+  r(4,-26+v,2,5,h);
+ }else if(id===1){
+  b(-5,-23,11,9,edge);b(-4,-22,9,7,c);b(-1,-26,6,7,edge);r(0,-25,4,6,h);
+  r(3,-27,4,2,l);r(5,-28,2,2,h);
+  for(const k of [-1,1]){b(k*11-3,-16+tail,6,7,d);r(k*11-2,-15+tail,5,3,h)}
+ }else{
+  b(-9,-21,11,7,edge);r(-8,-20,9,5,h);r(-6,-20,6,2,l);
+  b(1,-23,7,8,edge,1);r(2,-22,5,5,c);r(2,-22,4,2,l);
+  r(4,-20,2,3,d);
+ }
+ b(-w,-19,w*2+1,15,edge,3);
+ b(-w+1,-18,w*2-1,13,d,3);
+ b(-w+1,-18,w*2-2,11,c,3);
+ b(-w+2,-18,w*2-5,5,h,2);
+ r(-w+4,-18,6,1,l);r(-w+2,-16,3,2,l);
+ if(id===2){r(-11,-13,3,4,h);r(7,-17,3,3,d);r(9,-14,2,5,d);r(-2,-17,2,2,c)}
+ if(id===1){r(-7,-16,3,2,'#fffde9');r(-9,-13,2,2,l)}
+ if(trait){
+  const mark={Water:'#adf8ff',Fire:'#ffdb50',Rock:'#ffe6be',Athletic:'#8bffba'}[trait];
+  r.diamond(1,-17,2,d);r.diamond(1,-17,1,mark);r(-10,-11,2,3,mark);r(9,-13,2,2,mark);
+ }
+ for(const k of [-1,1]){
+  const ex=1+k*5;
+  if(eyes==='joy'){r(ex-1,-12,3,1,ink);r(ex-2,-11,1,2,ink);r(ex+2,-11,1,2,ink)}
+  else if(sleep||blink||eyes==='shut'){r(ex-2,-10,4,1,ink);r(ex-2,-11,1,1,ink)}
+  else{b(ex-2,-14,4,5,'#291c31',1);r(ex-1,-14,2,2,'#fff9df');r(ex,-10,1,1,'#865366')}
+  if(angry)r.line(ex-2*k,-14,ex+2*k,-16,ink,2);
+  r(ex-2+k*2,-9,3,1,id===0?'#ffb263':'#f99282');
+ }
+ if(chew||eyes==='joy'){b(-1,-9,5,chew>0?4:3,ink,1);r(0,-7,3,1,'#fe8584')}
+ else if(sleep)r(0,-8,2,1,d);
+ else if(angry||['Hungry','Dirty','Unwell','Lonely'].includes(mood)){r(-1,-8,4,1,ink);r(-2,-7,1,1,ink)}
+ else{r(-1,-8,1,1,ink);r(3,-8,1,1,ink);r(0,-7,3,1,ink)}
+ g.restore();
+ for(const k of [-1,1]){
+  const px=k*(10+reach*.45)-k*C(phase)*stride*3+(k>0?reach*.55:0),py=-7-paws-(k===1?reach*.4:0)-k*stride*step*2;
+  r.line(k*8,-6,px-1,py,edge,3);b(px-3,py-2,6,6,edge);b(px-2,py-1,4,4,c,1);r(px-1,py-1,2,1,l);
+ }
+ g.restore();
+}
+function hangingBag(g,x,y,swing=0){
+ const r=painter(g);
+ r.tile(x-7,y,14,4,ink,1);r(x-5,y+1,10,1,'#b57b59');
+ for(let i=0;i<5;i++){const a=x+swing*i/5;r(a-1,y+4+i*2,3,3,ink);r(a,y+4+i*2,1,2,cream)}
+ g.save();g.translate(round(x+swing),round(y+12-Math.abs(swing)*.21));
+ g.rotate(-swing*.038);
+ r.tile(-11,-1,22,34,ink,3);r.tile(-10,0,20,31,'#882d40',3);r.tile(-9,1,16,28,'#c3473b',3);
+ r(-7,3,4,24,'#e76343');r(7,3,2,23,'#71223b');
+ for(const a of [3,24]){r(-10,a,20,4,'#69243a');r(-10,a,20,2,'#e4a255');r(-7,a,6,1,cream)}
+ r.diamond(0,15,7,'#9e3338');r.diamond(0,15,6,'#ffe29a');r.diamond(0,15,4,'#dd553d');r.diamond(0,15,2,cream);
+ r(-6,30,12,1,'#ad504a');g.restore();
+}
+// Build the timber shell once, then paint moving props in depth order.
+let shell,harvestAt=-10,cleanFrom=100,walkCycle=0,facing=1;
+function cabin(){
+ const c=document.createElement('canvas');c.width=240;c.height=174;
+ const g=c.getContext('2d'),r=painter(g),b=r.tile;
+ let seed=14;const pick=n=>{seed=seed*16807%2147483647;return seed%n};
+ r(0,0,240,174,'#643949');
+ for(let x=0;x<240;x+=12){
+  r(x,0,11,68,['#ae6153','#b76b55','#ac6054'][pick(3)]);r(x,6,1,62,'#cf835c');
+  for(let i=0;i<7;i++)r(x+pick(9),pick(57),1,pick(10)+3,'#68364530');
+ }
+ for(let y=69;y<174;y+=12){
+  for(let x=-pick(50);x<240;x+=54){
+   r(x,y,53,11,['#ba7056','#c57b56','#c77e5d','#b86c52'][pick(4)]);
+   r(x+1,y,51,1,'#e79866');r(x,y+1,1,9,'#d68b5e');r(x,y+10,53,1,'#8b4c48');
+   for(let j=0;j<9;j++){const xx=pick(44);r(x+xx,y+2+pick(8),1+pick(Math.min(18,52-xx)),1,pick(2)?'#6c38452c':'#ffc16e36')}
+   r(x+3,y+4,1,1,'#724044');r(x+50,y+4,1,1,'#724044');
+  }
+ }
+ for(let i=0;i<5;i++){r(0,69+i*3,240,3,'#47223b'+['6a','4b','32','26','11'][i]);r(0,0,240,14-i*2,'#41213e27')}
+ function post(x){r(x,0,9,72,'#482639');r(x+1,3,6,65,'#76404a');r(x+2,0,1,66,'#a9534a');r(x-1,55,11,14,'#572c39');r(x-1,54,11,2,'#d07b50')}
+ for(const x of [0,78,153,231])post(x);
+ for(const y of [0,60]){r(0,y,240,9,'#452435');r(0,y+1,240,6,'#773d40');r(0,y+1,240,1,'#bd6949');r(0,y+3,240,1,'#8f4740')}
+ // Glazed window, distant mountains, pine trees and gathered curtains.
+ b(14,10,59,47,'#572d3c',3);r(17,12,53,41,'#f1ae61');r(19,13,49,39,'#6f4b59');
+ for(let i=0;i<6;i++)r(20,14+i*6,47,6,['#6db2c9','#8bced6','#ace3d5','#f9dfa4','#ffc277','#e5a861'][i]);
+ b(50,18,11,11,'#fff4ba',3);
+ for(let i=0;i<47;i++){
+  let y=35+round(S(i*.31)*3+C(i*.14)*4);r(20+i,y,1,51-y,'#7597a5');
+  y=41+round(C(i*.21)*3);r(20+i,y,1,51-y,'#467f83');
+ }
+ for(const x of [24,28,55,60,64])for(let i=0;i<6;i++)r(x-i,33+pick(3)+2*i,i*2+1,6,'#315b68');
+ r(24,22,13,2,cream);r(30,20,5,2,cream);r(20,34,47,3,'#74424a');r(42,13,3,39,'#74424a');r(42,14,1,37,'#e5a065');
+ for(let i=0;i<39;i++)for(const dir of [-1,1]){
+  const w=round(5+Math.abs(26-i)*.3+S(i*.29));
+  let x=dir<0?15:72-w;
+  r(x,13+i,w,1,'#534055');r(x+1,13+i,w-2,1,'#397377');r(x+2,13+i,2,1,'#72b29c');
+  if(i===25||i===26)r(x,13+i,w,1,'#ffd071');
+ }
+ r(12,52,62,5,'#60313d');r(12,52,62,2,'#efaa63');
+ for(let y=53;y<170;y++){const k=(y-53)*.51;r(19+k,y,22,1,'#ffcf6a22');r(44+k,y,24,1,'#ffd6741d')}
+ // Books, glazed pots and a trailing vine.
+ for(const y of [28,49]){r(167,y,59,5,'#542839');r(167,y,59,2,'#df8953');r(170,y+5,53,3,'#5f293a55')}
+ for(let i=0;i<6;i++){
+  const x=171+5*i,y=14+pick(5);
+  r(x,y,5,28-y,ink);r(x+1,y,4,28-y,['#4d9692','#de7a48','#7d6389','#c0b460'][i%4]);r(x+1,y+2,3,1,cream);r(x+1,25,3,1,'#ffc366');
+ }
+ for(const x of [176,189,204]){b(x-4,39,10,10,'#53334a');b(x-3,40,8,8,x===189?'#e59950':'#61959b');r(x-1,36,5,5,'#653d49');r(x-2,36,7,2,'#e6a967');r(x-2,41,2,3,cream);r(x-2,45,6,2,'#ffcd84')}
+ function leaf(x,y){b(x,y,5,5,'#344948');r(x+1,y,4,3,'#60905a');r(x+1,y,3,1,'#bbca66')}
+ b(208,19,14,9,'#743849');r(207,18,16,3,'#ffc165');r(210,21,9,5,'#d4784a');
+ for(let i=0;i<12;i++)leaf(202+pick(21),10+pick(8));
+ for(let i=0;i<9;i++)leaf(219+round(S(i*2)*3),17+i*4);
+ for(const x of [92,141]){
+  r(x,7,2,16,ink);r(x-3,19,8,2,ink);b(x-4,21,10,12,'#682d39');r(x-3,22,8,9,'#ffaf40');r(x-1,23,4,7,'#fff0a2');r(x-3,32,8,2,ink);
+  for(let j=0;j<6;j++)b(x-14+j*2,12+j*2,30-j*4,29-j*4,'#ffbb3817',4);
+ }
+ // Quilted bed and cedar frame.
+ r(11,84,60,6,'#48233872');b(12,60,57,26,'#512d3b');r(14,61,53,19,'#944942');
+ r(16,63,49,10,'#bd6e4f');r(14,61,52,2,'#f1a660');
+ b(13,68,55,16,'#6c3850');b(15,68,51,12,'#e68a77');b(17,67,18,11,'#fff2c5');r(18,76,15,2,'#e8b884');r(35,69,30,12,'#b5495a');
+ for(let i=0;i<5;i++){r(36+i*6,69,2,12,'#da6661');r.diamond(37+i*6,74,1,'#ffc878')}
+ r(34,68,4,13,'#ffca8b');r(14,81,53,3,'#b0604b');
+ for(const x of [12,64]){r(x,66,5,22,'#573043');r(x+1,67,3,17,'#bd704e');b(x-1,64,7,6,'#653743');r(x,65,5,2,'#ffbd65')}
+ return c;
+}
+function carpet(r,x,y,w,h){
+ const b=r.tile;
+ for(let i=0;i<5;i++)b(x+2*i,y+2*i,w-4*i,h-4*i,['#693442','#f3ad67','#a03e50','#f4ad65','#bc4a50'][i],3);
+ for(let i=4;i<w-2;i+=5){r(x+i,y-2,3,2,'#f4ba72');r(x+i,y+h,3,2,'#efaa65')}
+ for(let i=10;i<h-8;i+=7){r.diamond(x+4,y+i,1,cream);r.diamond(x+w-5,y+i,1,cream)}
+ for(const a of [x+12,x+w-13])for(const z of [y+12,y+h-13]){r.diamond(a,z,4,'#92384a');r.star(a,z,'#ffd887',3)}
+ for(let i=0;i<3;i++)r.diamond(x+w/2,y+h/2,14-i*3,['#ac404c','#d56856','#b64a4b'][i]);
+ r.star(x+w/2,y+h/2,'#f08d5f',5);
+}
+function garden(r,t){
+ const b=r.tile,growth=pet.gardenMs/yearMs,age=t-harvestAt;
+ r(14,146,52,6,'#4b253c66');b(14,130,51,20,ink);
+ r(16,133,47,14,'#944546');r(17,134,45,10,'#bb6146');
+ for(let i=0;i<6;i++){r(19+i*8,135,2,11,'#de8051');r(17+i*8,135,1,10,'#884142')}
+ r(13,129,53,6,'#693242');r(13,132,53,2,'#ffb568');r(16,128,47,4,'#422639');
+ r.diamond(39,141,5,ink);r.diamond(39,141,3,'#79e2d9');
+ for(let i=0;i<5;i++){
+  const x=20+i*9,y=127-round(growth*10)-i%2*3,dx=round(S(t*2+i));
+  r.line(x,130,x+dx,y,'#36584b',2);
+  for(let k of [-1,1]){
+   const xx=x+dx+k*3;
+   b(xx-3,y+1,7,5,'#345245');r(xx-2,y+1,5,3,'#75ac55');r(xx-2,y,3,2,'#c1d862');
+  }
+  if(growth>.25+i*.09){b(x-3+dx,y-4,7,6,'#963545');b(x-2+dx,y-5,5,5,growth>.72?'#ff6747':'#ffbd51');r(x-1+dx,y-4,2,1,cream)}
+  let drop=(t*13+i*5)%12;r(x+3,113+drop,1,3,'#9be9ed');if(drop>10)r.star(x+3,125,cream,1);
+  if(age<1.5){const rise=unit(age/1.5);r.diamond(x+dx+(39-x)*rise,120-12*S(PI*rise),3,'#f95d43');r.star(x,122-age*7,cream,2)}
+ }
+ if(age<2){ctx.fillStyle=cream;ctx.font='bold 9px monospace';ctx.fillText('+1',30,128-age*7)}
+}
+function equipment(r,working,t){
+ const b=r.tile,press=(1-C(t*4))*.5;
+ b(171,79,58,12,'#532c40');r(173,80,54,8,'#6f4350');
+ if(pet.machine==='treadmill'){
+  b(174,77,52,11,ink);r(176,83,48,3,'#53939a');r(177,77,45,5,'#2e3145');
+  for(let i=0;i<6;i++)r(181+i*7-(working?Math.floor(t*45)%7:0),78,2,3,'#7db7ae');
+  r(218,57,5,24,ink);r(219,59,2,21,'#9bc7ba');b(210,54,17,10,ink);r(212,56,12,5,'#36757d');
+  for(let i=0;i<5;i++)r(213+i*2,59-i%3,1,2+i%3,working?'#baff8c':'#7bc8be');
+  r(212,67,11,3,ink);r(214,66,7,1,'#ffa95e');
+ }else if(pet.machine==='bench'){
+  for(const x of [177,219,188,210]){const y=x===177||x===219?53:73;r(x,y,4,86-y,ink);r(x+1,y+1,2,83-y,'#8e8396')}
+  b(182,71,39,10,ink);r(184,72,35,6,'#b94146');r(185,72,33,2,'#ff8b5f');
+  if(!exercising)barbell(r,58);
+ }else{r(175,81,50,1,'#c07c62');r.star(200,84,'#f6b57a',3)}
+}
+function barbell(r,y){
+ r(172,y,56,4,ink);r(173,y+1,54,2,'#cfcad1');r(176,y+1,47,1,cream);
+ for(const x of [177,216]){r.tile(x,y-7,8,18,ink);r(x+1,y-5,5,14,'#5a536b');r(x+2,y-5,2,12,'#a1909e');r(x+1,y-3,5,2,'#ffa65d')}
+}
+let lastHit=null,hitTime=-10,bagMoves=[];
+function showMana(){
+ const p=pet,max=maxMana(p);
+ $('mana').textContent=$('trainingMana').textContent='Mana '+p.mana+' / '+max;
+ $('manaBar').style.width=$('trainingManaBar').style.width=p.mana/max*100+'%';
+ $('recharge').textContent=paused?'Resume to recover':p.restSeconds?'Sleeping · +3 mana per game second · '+p.restSeconds+' remaining':'+1 mana per game second · Rest gives +3 for 5 game seconds';
+}
+function openTraining(){
+ if(!pet||$('training').open)return;
+ exercising=false;affinityRest=false;pet.restSeconds=0;pet.next=0;action='';
+ journey=null;pet.x=pet.tx=120;pet.y=pet.ty=98;
+ angryUntil=0;
+ room();update();save();
+ attack=null;lastHit=null;hitTime=-10;
+ $('trainingTitle').textContent=species[pet.id].name+' · Punching bag';
+ $('hitResult').textContent='Choose a move';
+ $('hitHistory').textContent='Test your learned moves here.';
+ $('bagPractice').textContent=pet.firstFocus&&!pet.triedFirst&&!pet.bothStarters?'Use '+firstMoveName(pet)+' once here to practice for your second move.':'';
+ bagMoves=moveList(pet).filter(m=>m.ready);
+ drawMoveButtons();
+ refreshTraining();
+ $('training').showModal();drawTraining();
+}
+function drawMoveButtons(){
+ $('testMoves').innerHTML=bagMoves.map((m,i)=>`<button id="test${i}" onclick="testMove(${i})"><strong>${m.name}</strong><small>${m.damage} damage · ${m.cost} mana</small></button>`).join('');
+}
+function refreshTraining(){
+ showMana();
+ $('bagTrust').textContent='Affection '+pet.bond+'%'+(pet.bond<40?' · Low trust. Go back to pet me and check my needs.':'');
+ $('bagFood').textContent='Fullness '+Math.floor(pet.food)+'% · Each hit costs 1 fullness';
+ $('stamina').textContent='Stamina '+Math.round(pet.stats[5]);
+ const gained=lastHit&&pet.hits%6===0;
+ $('trainingInfo').textContent=(gained?'Gained 1 Stamina and 2 max mana! ':'')+pet.hits%6+'/6 hits toward +1 Stamina and +2 max mana';
+ const learned=bagMoves;
+ learned.forEach((m,i)=>{
+  const b=$('test'+i);
+  b.disabled=!!attack||pet.mana<m.cost||pet.food<1;
+  b.setAttribute('aria-pressed',String(lastHit?.name===m.name));
+ });
+ const locked=learned.filter(m=>pet.mana<m.cost).length;
+ $('lowMana').textContent=pet.food<1?'Too hungry to train. Return to the room for food.':locked?(locked===learned.length?'Too little mana for any move.':'Dimmed moves need more mana.')+' Choose Back to room'+(paused?', then Resume':'')+' to recharge.':'';
+}
+function commitMove(move){
+ angryUntil=0;
+ pet.mana-=move.cost;pet.food-=1;
+ pet.hits++;
+ if(pet.firstFocus&&!pet.triedFirst&&!pet.bothStarters&&move.name===firstMoveName(pet)){
+  pet.triedFirst=true;checkStarters(pet);
+  const extra=moveList(pet).filter(m=>m.ready&&!bagMoves.some(old=>old.name===m.name));
+  if(extra.length){
+   bagMoves.push(...extra);drawMoveButtons();
+   $('bagPractice').textContent='Learned '+extra.map(m=>m.name).join(' and ')+'!';
+  }else{
+   const other=pet.firstFocus==='strike'?'guard':'strike';
+   $('bagPractice').textContent='Bag practice done! Play with '+(other==='guard'?'Guard':'Strike')+' back in the room · '+pet.practice[other]+'/4.';
+  }
+ }
+ if(pet.hits%6===0)pet.stats[5]++;
+ $('hitHistory').textContent=(lastHit?'Previous · '+lastHit.name+' · '+lastHit.damage+' damage':'First hit')+' · Spent '+move.cost+' mana';
+ $('hitResult').textContent=move.name+' · '+move.damage+' damage';
+ lastHit=move;hitTime=attack.start+.44;
+ refreshTraining();save();
+}
+$('training').addEventListener('close',()=>{
+ attack=null;
+ last=performance.now();
+ if(pet){update();room()}
+});
+// One animation owns the bag at a time. Only contact commits the hit.
+let attack=null;
+function testMove(i){
+ if(!$('training').open||attack)return;
+ const m=bagMoves[i];
+ if(!m||pet.food<1||pet.mana<m.cost)return;
+ if(refuses(pet)){
+  hitTime=-10;
+  $('hitResult').textContent='No! I don’t feel like training.';
+  $('hitHistory').textContent='Nothing spent. Pet me back in the room.';
+  return;
+ }
+ angryUntil=0;
+ attack={move:m,start:now,landed:false};
+ $('hitResult').textContent=m.name+'…';
+ refreshTraining();
+}
+const effects={
+ Jab:['jab','#ffe9a4'], 'Flame Kick':['kick','#ff7138'],'Wave Crash':['wave','#5cd9ff'],'Stone Slam':['slam','#ffb064'],
+ 'Solar Flare':['sun','#ffad38'],'Steam Burst':['mist','#f1fbfa'],'Lava Strike':['lava','#ff5329'],'Blaze Sprint':['dash','#ff7938'],
+ 'Geyser Blast':['geyser','#66deff'],'Tidal Rush':['wave','#3aa3ff'],'Reef Breaker':['reef','#58ebcd'],'Surf Dash':['dash','#59e1eb'],
+ 'Magma Fist':['fist','#ff6137'],'Reef Slam':['coral','#ff8981'],'Quake Crush':['quake','#fac077'],'Boulder Rush':['dash','#dba077'],
+ 'Cinder Guard':['embers','#ffad4d'],'Bubble Guard':['bubble','#62d4ff'],'Granite Guard':['wall','#d09973'],
+ 'Inferno Guard':['embers','#ff632b'],'Mist Shield':['mist','#ace9ec'],'Obsidian Wall':['wall','#bb89fb'],'Flame Parry':['parry','#ff7739'],
+ 'Steam Veil':['mist','#ffe4b9'],'Whirlpool Guard':['spiral','#60cfff'],'Shell Shield':['shell','#ffe09a'],'Flow Parry':['parry','#6afaff'],
+ 'Basalt Armor':['wall','#ff7348'],'Coral Guard':['coral','#ff9692'],'Crystal Wall':['crystal','#d6b9ff'],'Iron Stance':['parry','#b4d1d1']
+};
+function drawTraining(){
+ const g=$('arena').getContext('2d'),r=painter(g),b=r.tile;
+ const a=attack,t=a?now-a.start:5;
+ if(a&&t>=.44&&!a.landed){a.landed=true;commitMove(a.move)}
+ if(a&&t>=.98){attack=null;refreshTraining()}
+ const move=a?.move||lastHit,[fx,color]=effects[move?.name]||['',cream];
+ const guard=move?.kind==='guard',combo=move?.damage===19||move?.damage===11;
+ const charge=ease(t/.19)-ease((t-.19)/.16),go=ease((t-.18)/.26),back=ease((t-.49)/.44),push=go-back;
+ const dt=now-hitTime,hit=dt>=0&&dt<.8;
+ const close=['jab','kick','dash','fist','slam','coral','reef','quake'].includes(fx)&&!guard;
+ const land=['slam','quake','reef','coral'].includes(fx)&&!guard;
+ const swing=hit?S(dt*14)*Math.exp(-dt*3.6)*(combo?22:15):0;
+ const x=36-7*charge+push*(close?70:guard?17:12);
+ const y=67-(land?22:fx==='kick'?11:0)*S(go*PI);
+ g.save();
+ r(0,0,192,80,'#47304a');
+ if(hit)g.translate(round(S(dt*80)*Math.max(0,1-dt*6)*2),0);
+ for(let i=0;i<192;i+=12){r(i,2,11,49,'#63394b');r(i+1,3,1,49,'#845052')}
+ for(let i=0;i<4;i++){r(i*54,0,7,56,'#35263e');r(i*54+1,0,2,56,'#935451')}
+ for(const px of [18,81,176]){
+  r(px,2,2,15,ink);b(px-6,13,14,14,'#9c4b40');b(px-4,14,10,11,'#ff9944');r(px-2,15,6,8,cream);
+  for(let i=0;i<4;i++)b(px-15+i*2,6+i*2,32-4*i,29-4*i,'#ffb52612',4)
+ }
+ r(0,0,192,5,ink);r(0,4,192,2,'#a6604a');r(0,49,192,6,ink);r(0,49,192,1,'#e08a54');
+ for(let i=0;i<4;i++){r(0,55+i*7,192,6,'#ad5d4d');r(0,55+i*7,192,1,'#df8855')}
+ b(9,60,174,16,'#452b46');b(11,61,170,13,'#d68a57');b(13,62,166,11,'#674057');r(96,62,2,11,'#efab64');
+ shadow(g,146+swing,67,19);
+ g.save();g.translate(146,5);g.scale(1.3,1.3);hangingBag(g,0,0,swing);g.restore();
+ shadow(g,x,67,20);
+ if(now<angryUntil){stomp(g,40,66,1.45);g.restore();return}
+ const X=130,Y=46;
+ if(a&&t<.65){
+  if(combo){
+   // Birth element winds up, then the second element takes over the strike.
+   const core=palettes[pet.id][3];
+   for(let j=0;j<7;j++){
+    const angle=t*15+.9*j,px=x+C(angle)*24,py=y-18+S(angle)*19;
+    if(go<.88)r.diamond(px,py,2,core);
+    if(go>.12&&go<1)r(50+j*11,48+8*C(t*19+j*1.3),4,2,core);
+   }
+  }
+  const head=56+go*74;
+  if(guard){
+   // Build the shield around the pet, then send its pulse across the mat.
+   for(let i=-6;i<=6;i++){
+    const angle=i*.25,rad=24*ease(t/.19),gx=x+C(angle)*rad,gy=46+S(angle)*rad;
+    if(fx==='wall'){
+     b(gx-4,gy-3,9,7,'#34253c');r(gx-3,gy-2,7,5,i%2?color:'#694655');r(gx-3,gy-2,6,1,cream)
+    }else if(fx==='crystal'){r.diamond(gx,gy,5,color);r.star(gx,gy,cream,3)}
+    else if(fx==='coral'){r.line(gx,gy,gx+6,gy-6,color,3);r(gx+2,gy-6,2,5,cream)}
+    else if(fx==='parry'){r.line(gx-2,gy+4,gx+6,gy-4,color,3);r.star(gx+4,gy-2,cream,2)}
+    else if(fx==='shell')r.line(x+18,48,gx,gy,i%2?color:cream,2);
+    else{b(gx-3,gy-3,7,7,color);b(gx-2,gy-2,5,5,fx==='embers'?'#d83f36':'#535a83');r(gx,gy-2,2,2,cream)}
+   }
+   if(combo&&guard)for(let j=0;j<6;j++){
+    const px=x+26+S(j*2+t*9)*4,py=60-j*6;
+    if(fx==='embers')r(px,py,3,5,amber);
+    else r.diamond(px,py,2,palettes[pet.id][3]);
+   }
+   if(fx==='spiral'||fx==='bubble'||fx==='mist'||fx==='embers'){
+    for(let j=0;j<10;j++){
+     const phi=j*.63+t*12,bx=x+22*C(phi),by=44+S(phi)*19;
+     if(fx==='spiral')r.line(bx,by,x+22*C(phi+.5),44+19*S(phi+.5),color,3);
+     else if(fx==='embers')r.diamond(bx,by-6*S(j+t*22),2,color);
+     else{b(bx,by,6,6,color);b(bx+1,by+1,4,4,fx==='bubble'?'#4174a3':'#d6edfa');r(bx+1,by+1,2,1,'white')}
+    }
+   }
+   if(go>0)for(let i=-6;i<=6;i++){r(head-i*i*.19,45+i*2,4,3,color);r(head-i*i*.19+2,45+i*2,2,2,cream)}
+  }else if(!close){
+   if(fx==='geyser'||fx==='lava'){
+    for(let n=0;n<8;n++){const h=go**4*34+(S(n+t*28)+1)*4;r(head-11+n*3,66-h,3,h,n%2?cream:color)}
+   }
+   for(let i=0;i<(combo?25:16);i++){
+    const q=i*.37+t*21,rad=3+i*.45;
+    b(head+C(q)*rad-4,46+S(q)*rad-4,8,8,i%4?color:cream);
+    if(fx==='wave')r(head-i*2,57+6*S(i*.5+t*29),3,5,i%3?color:cream);
+   }
+   if(fx==='mist')for(let i=0;i<6;i++)b(head-i*7,44+round(12*S(i*4+t*15)),11,9,i%2?'#bfd7e4':cream);
+   if(fx==='wave'&&combo)for(let j=0;j<7;j++)b(head-j*6,42+S(t*13+j)*12,7,8,j%2?color:cream);
+   if(fx==='sun')for(let i=0;i<8;i++)r.line(head,46,head+21*C(i*.785+t),46+21*S(i*.785+t),cream,2);
+  }else if(push>0){
+   for(let i=0;i<10;i++)r(x-16-i*4,y-6-(i*11)%22,6+i%7,2,i%3?color:cream);
+   if(fx==='fist'){b(x+14,y-26,19,16,'#672536');b(x+16,y-25,16,13,color);for(let i=0;i<4;i++)r(x+26,y-24+i*3,6,2,cream)}
+   if(fx==='kick')for(let i=0;i<15;i++)r.diamond(x+14+i,y-14+S(i*.24)*7,3,i%3?color:amber);
+   if(fx==='dash')for(let i=0;i<7;i++)r.diamond(x-i*6,y-6+4*S(i+t*44),4,pet.id===2?'#945e47':color);
+   if(land)for(let j=0;j<8;j++)r.diamond(x+17+C(j*3)*13,y-20+S(j*3)*13,3,j%2?color:'#a06459');
+  }
+ }
+ creature(g,pet.id,x,y,now,'Happy',1.45,pet.trait,{squash:charge*3+push*(land?2:0),lean:push*3-charge*2,reach:guard?2:push*9,paws:guard?push*6:push*3,feet:fx==='kick'?push:0,stride:fx==='dash'?push:0,phase:t*30});
+ if(hit){
+  const k=unit(dt/.45);
+  if(k<1){
+   for(let i=0;i<14;i++){
+    const q=i*2.4,v=(11+i%5*5)*k;
+    const px=X+v*C(q),py=Y+v*S(q)+k*k*10;
+    r.line(px,py,px+6*C(q)*(1-k),py+6*S(q)*(1-k),i%3?color:cream,2);
+    if(combo&&i%2)r.diamond(px,py,2,pet.id===1?'#99ebff':pet.id===2?'#ebbe88':'#ff963e');
+   }
+   if(k<.4)r.star(X,Y,'white',round(12-k*26));
+   if(fx==='coral'||fx==='reef'){
+    for(let j=0;j<5;j++){
+     const q=110+j*10,h=round((18+j%3*6)*S(PI*k));
+     r(q,66-h,3,h,color);r.line(q,63-h/2,q+(j%2?6:-6),60-h,color,2);r.diamond(q,65-h,2,'#abffff')
+    }
+   }else if(land||fx==='lava')for(let i=0;i<7;i++){const h=S(k*PI)*(8+i%3*6);r(110+i*6,67-h,4,h,i%2?color:cream)}
+  }
+  g.font='bold 13px monospace';g.textAlign='center';b(102,11-k*8,30,16,'#26182ee8');g.fillStyle='#ffea9c';g.fillText('-'+move.damage,117,24-k*8);
+ }
+ g.restore();
+}
+function stomp(g,x,y,scale){
+ const t=1.8-(angryUntil-now);
+ const away=Math.min(x-19,Math.min(1,t*2.5)*18);
+ g.save();g.translate(x-away,y-Math.abs(Math.sin(t*11))*4);
+ g.scale(-1,1);
+ creature(g,pet.id,0,0,now,'Angry',scale,pet.trait);
+ box(g,-15,-33*scale,2,6,'#ff946e');box(g,-15,-33*scale+8,2,2,'#ff946e');
+ box(g,-17,-1,4,2,'#e6c2a0');box(g,-22,-4,3,2,'#e6c2a0');
+ g.restore();
+}
+function soil(g,r){
+ const u=unit((now-cleanAt)/1.8),level=Math.max(100-pet.clean,u<1?100-cleanFrom:0);
+ const sweep=-15+275*u;
+ for(let i=0;i<Math.floor(Math.max(0,level-15)*.52);i++){
+  const x=8+(i*83)%222,y=77+(i*47)%91;
+  if(u<1&&x<sweep)continue;
+  if(x<68&&y<94||x>170&&y<90)continue;
+  r.tile(x-3,y,8+i%6,4,'#57343985');r(x,y-2,4,3,'#6f443c');r(x+2,y-2,2,1,'#aa6850');
+  r(x-4,y+4,2,2,'#79463b');r(x+7,y-2,2,1,'#573137');
+  if(i%4===0){r(x-1,y-4,6,5,'#c7a48b');r(x,y-5,4,3,'#ecd5a4');r(x+2,y-3,1,3,'#937668')}
+  if(i%5===0){let yy=y-10+S(now*3+i)*4;r(x,yy,2,2,ink);r(x-2,yy-1,2,1,cream);r(x+2,yy-1,2,1,cream)}
+ }
+ if(level>55&&(u===1||sweep<10)){
+  for(const a of [0,240])for(let i=0;i<5;i++){
+   let k=a? -1:1;r.line(a,0,a+k*i*6,27-i*5,'#fbdec385');
+   r.line(a+k*i*5,21-i*4,a+k*(i+1)*5,17-i*4,'#fbdec380');
+  }
+ }
+ if(u<1){
+  const y=125+S(u*PI*6)*30;
+  r.line(sweep,y,sweep+13,y-30,ink,4);r.line(sweep+1,y,sweep+14,y-30,'#ffb56c',2);
+  r.tile(sweep-7,y-2,15,10,'#7b4137');r(sweep-9,y+2,19,7,'#f6bf61');r(sweep-7,y,15,2,'#e77446');
+  for(let i=0;i<6;i++){r(sweep-8+i*3,y+4,1,6,'#c2763d');r.star(sweep-7-i*6,83+(i*31)%84,cream,1+i%3)}
+ }
+}
+let cleanAt=-9;
+function carePose(g,id,x,y,sc,pose,t,draw){
+ const u=unit(1-(actionEnd-now)/1.7),face=x>=170?-1:1;
+ if(!action||action==='rest'||action==='clean')return draw();
+ pose.face=face;
+ const place=()=>{g.restore();draw();g.save();g.translate(round(x),round(y));g.scale(face*sc,sc)};
+ const r=painter(g),wave=S(PI*u),cycle=S(PI*u*6);
+ g.save();g.translate(round(x),round(y));g.scale(face*sc,sc);
+ if(action==='feed'){
+  const bite=unit((u-.12)*1.5),duck=wave*wave;
+  pose.squash=round(duck*3);pose.lean=round(duck*3);pose.paws=2;pose.reach=round(4*(1-duck));pose.chew=cycle>0&&u>.13;
+  if(u>.67)pose.eyes='joy';
+  place();const ax=17-12*ease(u*3)+8*ease((u-.7)*4),ay=-3-3*ease(u*4)+cycle*1.5;
+  r.tile(10,-4,15,6,ink);r(11,-4,13,4,'#5f9da1');r(10,-5,15,2,'#fff2c5');
+  if(u<.77){
+   const w=9-Math.floor(bite*3)*2;
+   r.tile(ax-w/2,ay-w,w,w,'#ad2e40');r.tile(ax-w/2,ay-w,w-1,w-2,'#f65839');r(ax-2,ay-w+1,2,2,cream);r(ax,ay-w-2,1,3,ink);r(ax+1,ay-w-2,3,2,'#80b759');
+  }
+  if(u>.23&&u<.92)for(let i=0;i<4;i++)r(6+i*3,-9+((u*28+i*5)%8),1,1,cream);
+ }else if(action==='pet'){
+  const top=[30,26,22][id],k=unit(u*5)*unit((1-u)*5);
+  pose.eyes='joy';pose.squash=round(k*(2+cycle));pose.lean=round(cycle*2);pose.paws=round(3*k);
+  place();const px=round(6*C(u*PI*6)),py=-top-12+12*k+pose.squash;
+  r.tile(px-6,py-5,17,9,ink);r.tile(px-5,py-4,15,7,'#ffd4a0');
+  for(let i=0;i<3;i++){r(px-5+3*i,py,2,5,ink);r(px-5+3*i,py,2,4,'#fff0c4')}
+  r(px+7,py-5,6,10,'#427888');r(px+7,py-5,2,10,'#94dcca');
+  for(const j of [-1,1])r.star(14*j,-20+cycle*3,cream,2);
+ }else if(action==='play'){
+  const v=u*3%1,hop=Math.max(0,C(v*PI*2));
+  pose.lift=round(hop*wave*8);pose.paws=round(hop*8);pose.reach=round(hop*3);pose.lean=round(3*C(PI*2*u));pose.eyes='joy';
+  place();const bx=14+10*S(PI*v),by=-11-27*4*v*(1-v)-pose.lift;
+  r.tile(bx-5,by-5,11,11,ink,3);r.tile(bx-4,by-4,9,9,'#ed5f42',3);
+  r.line(bx-3,by+round(C(PI*v)*3),bx+3,by-round(C(PI*v)*3),cream,2);r(bx-2,by-3,2,2,'white');
+  if(v<.18)r.star(bx+4,by+3,cream,2);
+ }
+ g.restore();
+}
+function room(){
+ if(!shell)shell=cabin();
+ ctx.drawImage(shell,0,0);
+ const r=painter(ctx),t=now;
+ for(let i=0;i<14;i++)r(22+(i*17+t*3)%59,14+(i*29+t*4)%73,1,1,'#fff2b6b0');
+ if(!pet){
+  carpet(r,26,94,188,64);
+  r.tile(97,16,46,35,ink);r(99,18,42,31,'#d09355');r(101,20,38,27,'#654259');
+  for(let i=0;i<3;i++)r.diamond(120,32,11-i*3,['#ffc96a','#a44541','#ff9746'][i]);
+  r.star(120,32,cream,4);r.star(106,32,amber,2);r.star(134,32,amber,2);
+  for(let i=0;i<3;i++){
+   const x=64+56*i,y=i===1?137:128;
+   shadow(ctx,x,y,21);creature(ctx,i,x,y,t+i,'Happy',1.48,'',{face:i===2?-1:1,lift:Math.max(0,S(t*2+i*2)-.88)*32});
+  }
+  return;
+ }
+ carpet(r,76,97,88,48);
+ hangingBag(ctx,120,4);
+ const active=exercising&&!paused;
+ const beat=active?(1-C(t*4))*.5:0;
+ equipment(r,active,t);
+ for(const x of [11,170]){
+  r.tile(x,138,59,16,'#743744');r.tile(x+2,137,55,14,'#e29660');r.tile(x+4,139,51,10,'#88515a');
+ }
+ if(pet.helper==='garden')garden(r,t);
+ else r.star(40,144,'#ebb37e',4);
+  if(pet.object==='pond'){
+  r(196,136,32,13,'#615866');r(199,132,26,18,'#77717c');r(200,134,24,13,'#4e8db7');r(202,136,20,8,'#79c3da');
+  r(207+Math.sin(now*2)*3,138,8,1,'#d2eff2');r(214,142,6,1,'#d2eff2');r(199,141,7,3,'#94be77');
+ }else if(pet.object==='rocks'){
+  for(let i=0;i<3;i++){let x=196+i*10,y=147-(i%3)*5;r(x,y-10,13,12,'#635d65');r(x+2,y-12,9,10,'#b9ab96');r(x+3,y-11,5,3,'#e6cfab')}
+ }else if(pet.object==='heat'){
+  r(219,117,3,30,'#58474d');r(206,145,20,4,'#58474d');r(207,116,14,3,'#58474d');
+  r(199,116,15,6,'#b6473e');r(197,119,19,5,'#e87746');r(195,123,23,3,'#ffb45b');r(202,126,9,3,'#ffe689');
+  for(let i=0;i<5;i++)r(197-i,126+4*i,19+i*2,4,'#ffbd554f');
+  r(195,144,23,2,'#ffbd66');
+ }else if(pet.object==='mat'){
+  r(195,134,34,15,'#425f67');r(197,135,30,11,'#70a69d');r(201,140,21,2,'#323542');r(200,137,4,8,'#4f4b59');r(220,137,4,8,'#4f4b59');
+ }else{r(195,144,10,2,'#d5a396');r(199,140,2,10,'#d5a396')}
+
+ soil(ctx,r);
+ const asleep=pet.restSeconds>0,bench=exercising&&pet.machine==='bench',run=active&&!bench;
+ const destX=asleep?40:pet.x,destY=asleep?80:bench?73:exercising?78:pet.y;
+ const travel=journey?ease((now-journey.time)/journey.duration):1;
+ const x=journey?journey.x+(destX-journey.x)*travel:destX;
+ const y=journey?journey.y+(destY-journey.y)*travel:destY;
+ if(travel===1)journey=null;
+ const sc=exercising||asleep||settled(pet)?1:pet.seconds>=300?1.25:1.1;
+ const walking=!paused&&!asleep&&!exercising&&(!action||action==='clean'||affinityRest)&&(pet.x!==pet.tx||pet.y!==pet.ty);
+ const pose={phase:run?t*14:walkCycle,face:exercising?1:settled(pet)?1:facing,stride:run?1:walking?.8:0};
+ $('petTarget').style.left=x/2.4+'%';$('petTarget').style.top=y/1.74+'%';
+ if(now<angryUntil&&!asleep){stomp(ctx,x,y,sc);return}
+ if(!asleep&&!bench)shadow(ctx,x,y,round(14*sc));
+ if(journey){pose.stride=1;pose.phase=t*24;pose.face=journey.x<destX?1:-1}
+ 
+ if(asleep){pose.squash=round(S(t*2));pose.face=1}
+ if(settled(pet)){
+  const colors={pond:'#95faff',heat:'#ffe17b',rocks:'#ffd9a3',mat:'#baffa2'};
+  for(let j=0;j<7;j++){const u=(t*.49+j/7)%1;r.star(208-27*u,134-16*S(PI*u)+S(j*42)*5,colors[pet.object],j%2+1)}
+ }
+ // Food and toy drawn in the foreground so the paw reaches their edge.
+ if(bench&&!journey&&!['pet','feed'].includes(action)){
+  // Supported back, planted heels, and paired elbows that unfold to the grips.
+  const [edge,d,c,h,l]=palettes[pet.id],press=ease(beat),barY=round(54-9*press);
+  r.tile(190,58,24,14,edge);r.tile(191,59,22,11,c);r.tile(194,59,16,6,l);
+  for(const k of [0,1]){
+   r.tile(206+k*5,62+k*3,7,9,edge);r(207+k*5,63+k*3,4,6,d);
+   r.tile(209+k*5,68+k*3,7,5,edge);r(210+k*5,69+k*3,4,2,h);
+  }
+  ctx.save();ctx.beginPath();ctx.rect(173,35,31,36);ctx.clip();
+  creature(ctx,pet.id,189,73,t,'Happy',.87,pet.trait,{eyes:press>.75?'shut':'',lean:-1});
+  ctx.restore();
+  for(const k of [-1,1]){
+   const grip=201+k*7,elbow=201+k*(8+4*(1-press)),ey=round((barY+61)/2+4*(1-press));
+   for(const [color,n] of [[edge,5],[c,3]]){
+    const q=Math.floor(n/2);
+    r.line(201+k*5-q,62-q,elbow-q,ey-q,color,n);r.line(elbow-q,ey-q,grip-q,barY,color,n);
+   }
+  }
+  barbell(r,barY);
+  for(const grip of [194,208]){r.tile(grip-3,barY-2,7,7,ink);r(grip-2,barY-1,5,5,c);r(grip-2,barY-1,4,2,h)}
+ }else{
+  carePose(ctx,pet.id,x,y,sc,pose,t,()=>creature(ctx,pet.id,x,y,t,journey?'Happy':mood(),sc,pet.trait,pose));
+  if(bench&&journey)barbell(r,58);
+ }
+ if(asleep&&!journey){
+  r.tile(20,76,42,8,'#8e3748');r(20,76,42,3,'#ffc484');
+  for(let i=0;i<5;i++)r.diamond(24+i*8,81,2,'#e77c64');
+  for(let i=0;i<3;i++){const u=(t*.6+i/3)%1,xx=50+u*8,yy=58-u*21;
+   r(xx,yy,5,1,cream);r.line(xx+4,yy,xx,yy+4,cream);r(xx,yy+4,5,1,cream)}
+ }else if(pet.food<30||pet.clean<30||pet.happy<30){
+  r.tile(x-4,y-42,9,11,cream);r(x,y-40,2,4,'#b63337');r(x,y-35,2,2,'#b63337')
+ }
+}
+function start(id){
+ const s=species[id];
+ pet={id,food:70,happy:80,clean:95,health:100,seconds:0,x:120,y:123,tx:120,ty:123,next:0,stats:s.base.map(v=>v+rand(-10,10)),genes:s.base.map(()=>.6+Math.random()*.8),object:'none',exposure:{pond:0,rocks:0,heat:0,mat:0},trait:'',affection:0,plays:0,events:['Your companion arrived.']};
+ paused=false;action='';elapsedMs=0;
+ showGame();say('Welcome home, '+s.name+'!');save();
+}
+function showGame(){
+ journey=null;cleanAt=harvestAt=-10;
+ exercising=false;affinityRest=false;angryUntil=0;
+ preparePet(pet);
+ if(!pet.restSeconds&&(pet.x<86||pet.x>154||pet.y<95)){pet.x=pet.tx=120;pet.y=pet.ty=123}
+ $('badge').hidden=true;$('roomClock').hidden=$('wallet').hidden=$('roomControls').hidden=false;
+ $('choose').hidden=true;$('game').hidden=false;
+ $('focus').value=pet.focus;
+ $('shopStatus').textContent='';
+ showShop(pet);
+ $('object').value=pet.object;
+ $('machine').value=pet.machine;
+ $('helper').value=pet.helper;
+ $('pause').textContent=paused?'Resume':'Pause';
+ update();
+}
+function mood(){
+ if(pet.restSeconds>0)return 'Sleeping';
+ if(settled(pet))return 'Resting';
+ if(now<angryUntil)return 'Angry';
+ if(pet.health<35)return 'Unwell';
+ if(pet.happy<20)return 'Angry';
+ if(pet.food<30)return 'Hungry';
+ if(pet.clean<30)return 'Dirty';
+ if(pet.happy<45)return 'Lonely';
+ return pet.happy>75?'Happy':'Content';
+}
+function say(s){notice=s;noticeEnd=now+3;update()}
+function care(a){
+ if(!pet||$('training').open)return;
+ const p=pet;
+ if(a==='feed'&&feedBlock(p)){say(feedBlock(p));return}
+ if(a==='pet'&&p.petMs>0){say('Pet again in '+clockText(p.petMs));return}
+ angryUntil=0;
+ action=a;actionEnd=now+1.7;
+ const name=species[p.id].name;
+ let msg='';
+ if(a==='feed'){
+ if(p.food<50)p.bond=clamp(p.bond+4);
+ if(p.meals)p.meals--;else p.bonusMeals--;
+ p.feedMs=30000;p.food+=25;msg=name+' enjoyed a meal. +25 fullness.';
+ }else if(a==='play'){
+ if(p.food<10){msg='Too hungry to play. Try feeding first.';action=''}
+ else{
+  if(p.happy<60||p.unattended>=60)p.bond=clamp(p.bond+4);
+  p.unattended=0;p.restSeconds=0;p.focusLeft=12;
+  exercising=false;
+  if(affinityRest){affinityRest=false;p.next=0}
+  p.happy=clamp(p.happy+45);p.plays++;msg=playPractice(p)
+ }
+ }else if(a==='clean'){
+ if(p.clean<50)p.bond=clamp(p.bond+3);
+ cleanFrom=p.clean;cleanAt=now;p.clean=100;msg='The room is sparkling clean.';
+ }else if(a==='pet'){
+ p.petMs=30000;p.happy=clamp(p.happy+20);p.affection++;p.bond=clamp(p.bond+5);p.unattended=0;msg=name+' leans into your hand.';
+ }else if(a==='rest'){
+ exercising=false;affinityRest=false;p.restSeconds=5;
+ approach(40,80);p.x=p.tx=40;p.y=p.ty=80;p.next=0;
+ if(p.food>35&&p.clean>35){p.health=clamp(p.health+12);msg=name+' takes a refreshing nap.'}
+ else msg='Food and a clean room will help with recovery.';
+ }
+ say(msg);save();
+}
+function tick(){
+ const p=pet;
+ p.seconds++;
+ p.food=clamp(p.food-.8);
+ p.clean=clamp(p.clean-.6);
+ p.happy=clamp(p.happy-(p.food<30||p.clean<30?1:.32));
+ p.health=Math.max(1,clamp(p.health+(p.food<15||p.clean<15?-.7:p.food>40&&p.clean>40&&p.happy>35?.6:0)));
+ p.mana=Math.min(maxMana(p),p.mana+(p.restSeconds>0?3:1));
+ bondTick(p);
+ exerciseTick(p);
+ if(p.restSeconds>0)p.restSeconds--;
+ rewardCare(p);
+ affinityTick(p);
+ if(p.seconds%60===0){
+ p.meals=3;
+ let quality=(p.food+p.clean+p.happy+p.health)/400;
+ p.stats=p.stats.map((v,i)=>{
+ let practiced=0;
+ for(const [id,indices] of Object.entries({pond:[4,9],rocks:[2,11],heat:[7,3],mat:[1,5]})){
+  if(indices.includes(i))practiced+=p.study[id];
+ }
+ return v+p.genes[i]*quality*(.7+1.8*practiced/60);
+ });
+ for(const id in p.study)p.study[id]=0;
+ p.events.unshift('Year '+p.seconds/60+' · Growth recorded.');
+ p.events=p.events.slice(0,6);
+ }
+}
+function update(){
+ if(!pet)return;
+ const p=pet,s=species[p.id];
+ $('name').textContent=s.name+' · '+s.type;
+ $('age').textContent='Year '+Math.floor(p.seconds/60)+' · '+p.seconds%60+'/60 game seconds';
+ $('daysAlive').textContent=Math.floor(p.seconds*365/60).toLocaleString();
+ $('mood').textContent=mood();
+ showMeals(p);showAffinity(p);showCare(p);showMana();showPractice(p);showShop(p);
+ let needs=[];
+ if(p.food<30)needs.push('I’m hungry.');
+ if(p.clean<30)needs.push('My room is dirty.');
+ if(p.happy<30)needs.push('I need attention.');
+ if(p.health<35)needs.push('I feel sick.');
+ $('message').textContent=now<noticeEnd?notice:needs.join(' ')||(p.restSeconds?'Sleeping · Play wakes me up.':settled(p)?'Resting by the '+$('object').selectedOptions?.[0]?.textContent?.toLowerCase()+'.':exercising&&!paused?'Working out on the '+gear[p.machine].name.toLowerCase()+'.':'Everything feels good. Let’s explore!');
+ $('meters').innerHTML=[['Fullness',p.food,'#d9b16e'],['Happiness',p.happy,'#d58eab'],['Health',p.health,'#82bc92'],['Cleanliness',p.clean,'#79b4dc']].map(([n,v,c])=>`<div><div class="row"><span>${n}</span><strong>${Math.round(v)}%</strong></div><div class="meter"><div style="width:${v}%;background:${v<25?'#e06a61':c}"></div></div></div>`).join('');
+ $('stats').innerHTML=statNames.map((n,i)=>`<div class="row"><span>${n}</span><strong>${Math.round(p.stats[i])}</strong></div>`).join('');
+ $('trait').textContent='Affinities · '+s.type+' + '+(p.trait||'Undiscovered')+'  /  Personality · '+(p.affection>p.plays+2?'Affectionate':p.plays>p.affection+2?'Playful':'Developing');
+ $('log').innerHTML=p.events.slice(0,4).map(x=>'<div>'+x+'</div>').join('');
+}
+function changeObject(){
+ const id=$('object').value;
+ if(!objects[id]){$('object').value=pet.object;return}
+ if(pet.object!==id){affinityRest=false;pet.next=0}
+ pet.object=id;
+ $('shopStatus').textContent='';
+ pet.next=0;say('The room has changed.');save();
+}
+function toggleJournal(){
+ $('journal').hidden=!$('journal').hidden;
+ $('journalButton').textContent=$('journal').hidden?'Show stats':'Hide stats';
+}
+function pauseGame(){
+ paused=!paused;$('pause').textContent=paused?'Resume':'Pause';update();save();
+}
+function newPet(){
+ if(!confirm('Start over? Your current companion, coins and equipment will be replaced.'))return;
+ exercising=false;pet=null;action='';paused=false;
+ $('badge').hidden=false;$('affinityPanel').hidden=$('roomClock').hidden=$('wallet').hidden=$('roomControls').hidden=true;
+ $('game').hidden=true;$('choose').hidden=false;
+ try{localStorage.removeItem('kinforge-nursery-v1')}catch{}
+}
+function save(){
+ if(!pet)return;
+ try{
+ localStorage.setItem('kinforge-nursery-v1',JSON.stringify({pet,paused,elapsedMs}));
+ $('saveStatus').textContent='Saved locally in this browser.';
+ }catch{
+ $('saveStatus').textContent='Session only · Browser storage unavailable.';
+ }
+}
+function frame(ts){
+ const deltaMs=Math.max(0,ts-last),dt=Math.min(.1,deltaMs/1000);last=ts;
+ if(!document.hidden){
+ const previousAge=pet?.seconds;
+ now+=dt;
+ if(action&&now>=actionEnd)action='';
+ if(pet&&!paused&&!$('training').open){
+ let p=pet;
+ const activeMs=deltaMs*Number($('speed').value);
+ advanceSupplies(p,activeMs);
+ elapsedMs+=activeMs;
+ while(elapsedMs>=msPerGameSecond){elapsedMs-=msPerGameSecond;tick()}
+ if(!affinityRest&&!exercising&&!p.restSeconds&&now>p.next){
+ p.next=now+2+Math.random()*4;
+ p.tx=rand(91,150);
+ p.ty=rand(114,150);
+ }
+ let dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
+ if(!exercising&&!p.restSeconds&&dist>0&&(affinityRest||!action||action==='clean')){
+ let step=Math.min(dist,dt*(affinityRest?100:10+p.stats[3]*.2));
+ if(Math.abs(dx)>.1)facing=dx<0?-1:1;walkCycle+=step*.34;
+ if(step===dist){p.x=p.tx;p.y=p.ty}
+ else{p.x+=dx/dist*step;p.y+=dy/dist*step}
+ }
+ saveTimer+=dt;
+ if(saveTimer>3){save();saveTimer=0}
+ }
+ if($('training').open)drawTraining();
+ else{
+ room();
+ if(pet&&(pet.seconds!==previousAge||Math.floor(now*5)!==Math.floor((now-dt)*5)))update();
+ }
+ }
+ requestAnimationFrame(frame);
+}
+species.forEach((s,i)=>{
+ const b=document.createElement('button');
+ b.style.setProperty('--accent',s.light);
+ b.innerHTML=`<canvas width="48" height="40"></canvas><strong>${s.name}<em>${s.type}</em></strong><small>${s.description}</small>`;
+ b.onclick=()=>start(i);
+ $('choices').appendChild(b);
+ creature(b.querySelector('canvas').getContext('2d'),i,24,34,0);
+});
+// The five action glyphs share the room's pixel grid and outlines.
+function careIcons(){
+ document.querySelectorAll('.actions canvas').forEach((icon,i)=>{
+  const g=icon.getContext('2d'),r=painter(g),b=r.tile;
+  if(i===0){
+   r(8,1,2,5,ink);r(9,2,1,3,'#e0924e');b(10,0,6,4,'#324836',1);r(11,1,4,2,'#89cf74');
+   b(2,4,14,12,ink,3);b(3,5,12,10,'#b52e48',3);b(3,5,11,8,'#fa5840',2);
+   r(7,4,3,2,ink);r(4,7,2,3,'#ffad6d');r(5,6,2,2,cream);r(10,13,2,1,'#ed6851');
+  }else if(i===1){
+   b(2,1,14,15,ink,3);b(3,2,12,13,'#4193b5',3);b(3,2,11,11,'#86d3ce',3);
+   for(let j=0;j<10;j++){r(3+j,9-round(4*S(j*.32)),2,4,'#bc4849');r(3+j,8-round(4*S(j*.32)),2,2,'#ffbb60')}
+   r(5,4,3,2,cream);r(4,6,2,1,'white');
+  }else if(i===2){
+   r.line(6,9,14,0,ink,3);r.line(7,9,15,1,'#ec9d54',1);
+   for(let j=0;j<7;j++){r(7-j,6+j,4+j,3,ink);r(7-j,7+j,3+j,1,j%2?'#ffcd70':'#e89b46')}
+   r.line(5,7,10,10,'#62b9ad',2);r.star(3,3,cream,2);r.star(14,12,'#99e6df',2)
+  }else if(i===3){
+   for(let j=0;j<7;j++){r(1+j,8+j,15-j*2,2,ink);r(2+j,8+j,13-j*2,1,j>3?'#bc4263':'#ff7791')}
+   for(let x of [1,8]){b(x,2,8,7,ink);b(x+1,3,6,6,'#ff7791',1)}
+   r(6,6,5,3,'#ff7791');r(3,5,2,2,'#fff1dc');r(5,4,1,1,'white');r(13,7,2,3,'#d5446c')
+  }else{
+   b(1,1,14,15,ink,3);b(2,2,12,13,'#e38d4d',3);b(2,2,12,11,'#ffd17e',3);
+   g.clearRect(9,0,8,10);g.clearRect(7,2,8,6);r(6,2,1,6,cream);r(7,8,2,2,cream);
+   r(9,10,5,1,cream);r.star(12,4,'#fff2bd',2);r.star(16,8,'#9ee0f7',1)
+  }
+ });
+}
+careIcons();
+buildShop();
+$('speed').value='1';showTiming();
+
+try{
+ let data=JSON.parse(localStorage.getItem('kinforge-nursery-v1'));
+ if(data&&data.pet&&species[data.pet.id]){
+ elapsedMs=Number.isFinite(data.elapsedMs)&&data.elapsedMs>=0&&data.elapsedMs<msPerGameSecond?data.elapsedMs:0;
+ pet=data.pet;pet.next=0;paused=!!data.paused;showGame();
+ }
+}catch{}
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)save()});
+window.addEventListener('pagehide',save);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
